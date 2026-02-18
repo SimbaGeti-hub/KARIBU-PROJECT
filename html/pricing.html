@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Management - Karibu Groceries LTD</title>
+    <link rel="stylesheet" href="../public/css/style.css">
+    <link rel="stylesheet" href="../public/css/dashboard.css">
+    <link rel="stylesheet" href="../public/css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo-small">
+                    <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25 5L5 15V35L25 45L45 35V15L25 5Z" fill="url(#gradient1)"/>
+                        <path d="M25 15L15 20V30L25 35L35 30V20L25 15Z" fill="white" opacity="0.3"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="5" y1="5" x2="45" y2="45">
+                                <stop offset="0%" stop-color="#10b981"/>
+                                <stop offset="100%" stop-color="#059669"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span>KGL</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="manager-dashboard.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="add-produce.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Add Produce</span>
+                </a>
+
+                <a href="record-sale.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span>Record Sale</span>
+                </a>
+
+                <a href="inventory.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <span>Inventory</span>
+                </a>
+
+                <a href="credit-sale.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <span>Credit Sales</span>
+                </a>
+
+                <a href="pricing.html" class="nav-item active">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Pricing</span>
+                </a>
+
+                <a href="reports.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>Settings</span>
+                </a>
+                <a href="login.html" class="nav-item logout">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="page-title">Pricing Management</h1>
+                    <div class="breadcrumb">
+                        <span>Manager</span>
+                        <span class="separator">/</span>
+                        <span class="current">Pricing</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="btn btn-secondary">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"></polyline>
+                            <polyline points="23 20 23 14 17 14"></polyline>
+                            <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                        </svg>
+                        Reset to Defaults
+                    </button>
+
+                    <button class="icon-btn notification-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="badge">3</span>
+                    </button>
+
+                    <div class="user-menu">
+                        <img src="https://ui-avatars.com/api/?name=Manager&background=10b981&color=fff" alt="User" class="user-avatar">
+                        <div class="user-info">
+                            <span class="user-name">Manager</span>
+                            <span class="user-role">Branch 1</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Pricing Overview Stats -->
+                <div class="stats-grid stats-grid-3">
+                    <div class="stat-card card-green">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                <polyline points="17 6 23 6 23 12"></polyline>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Average Profit Margin</span>
+                            <h3 class="stat-value">28.5%</h3>
+                            <div class="stat-trend positive">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="18 15 12 9 6 15"></polyline>
+                                </svg>
+                                <span>+2.1% from last month</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card card-blue">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"></line>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Expected Revenue</span>
+                            <h3 class="stat-value">UGX 285M</h3>
+                            <div class="stat-trend">
+                                <span>If all stock sold</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card card-purple">
+                        <div class="stat-icon">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                            </svg>
+                        </div>
+                        <div class="stat-content">
+                            <span class="stat-label">Products with Pricing</span>
+                            <h3 class="stat-value">5/5</h3>
+                            <div class="stat-trend positive">
+                                <span>All products priced</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Pricing Table -->
+                <div class="content-card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Current Pricing Structure</h3>
+                            <p class="card-subtitle">Manage selling prices for all produce types</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="document.getElementById('bulkPriceModal').style.display='flex'">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                            </svg>
+                            Bulk Update
+                        </button>
+                    </div>
+
+                    <div class="pricing-cards">
+                        <!-- Grain Maize Pricing Card -->
+                        <div class="pricing-card">
+                            <div class="pricing-card-header">
+                                <div class="produce-icon green">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                    </svg>
+                                </div>
+                                <div class="pricing-card-title">
+                                    <h4>Grain Maize</h4>
+                                    <span class="stock-info">45,200 kg in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-details">
+                                <div class="pricing-row">
+                                    <span class="label">Cost Price (Avg):</span>
+                                    <span class="value">UGX 1,400/kg</span>
+                                </div>
+                                <div class="pricing-row highlight">
+                                    <span class="label">Selling Price:</span>
+                                    <span class="value selling-price">UGX 1,800/kg</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Profit Margin:</span>
+                                    <span class="value profit positive">28.6%</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Expected Revenue:</span>
+                                    <span class="value">UGX 81,360,000</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-actions">
+                                <button class="btn btn-outline-sm edit-price-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit Price
+                                </button>
+                                <button class="btn btn-outline-sm">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <polyline points="23 20 23 14 17 14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Price History
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cow peas Pricing Card -->
+                        <div class="pricing-card">
+                            <div class="pricing-card-header">
+                                <div class="produce-icon blue">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                    </svg>
+                                </div>
+                                <div class="pricing-card-title">
+                                    <h4>Cow peas</h4>
+                                    <span class="stock-info">28,600 kg in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-details">
+                                <div class="pricing-row">
+                                    <span class="label">Cost Price (Avg):</span>
+                                    <span class="value">UGX 1,700/kg</span>
+                                </div>
+                                <div class="pricing-row highlight">
+                                    <span class="label">Selling Price:</span>
+                                    <span class="value selling-price">UGX 2,200/kg</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Profit Margin:</span>
+                                    <span class="value profit positive">29.4%</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Expected Revenue:</span>
+                                    <span class="value">UGX 62,920,000</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-actions">
+                                <button class="btn btn-outline-sm edit-price-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit Price
+                                </button>
+                                <button class="btn btn-outline-sm">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <polyline points="23 20 23 14 17 14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Price History
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Beans Pricing Card -->
+                        <div class="pricing-card">
+                            <div class="pricing-card-header">
+                                <div class="produce-icon orange">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                    </svg>
+                                </div>
+                                <div class="pricing-card-title">
+                                    <h4>Beans</h4>
+                                    <span class="stock-info low">450 kg in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-details">
+                                <div class="pricing-row">
+                                    <span class="label">Cost Price (Avg):</span>
+                                    <span class="value">UGX 1,900/kg</span>
+                                </div>
+                                <div class="pricing-row highlight">
+                                    <span class="label">Selling Price:</span>
+                                    <span class="value selling-price">UGX 2,400/kg</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Profit Margin:</span>
+                                    <span class="value profit positive">26.3%</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Expected Revenue:</span>
+                                    <span class="value">UGX 1,080,000</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-actions">
+                                <button class="btn btn-outline-sm edit-price-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit Price
+                                </button>
+                                <button class="btn btn-outline-sm">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <polyline points="23 20 23 14 17 14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Price History
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- G-nuts Pricing Card -->
+                        <div class="pricing-card">
+                            <div class="pricing-card-header">
+                                <div class="produce-icon purple">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                    </svg>
+                                </div>
+                                <div class="pricing-card-title">
+                                    <h4>G-nuts</h4>
+                                    <span class="stock-info low">780 kg in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-details">
+                                <div class="pricing-row">
+                                    <span class="label">Cost Price (Avg):</span>
+                                    <span class="value">UGX 2,300/kg</span>
+                                </div>
+                                <div class="pricing-row highlight">
+                                    <span class="label">Selling Price:</span>
+                                    <span class="value selling-price">UGX 3,000/kg</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Profit Margin:</span>
+                                    <span class="value profit positive">30.4%</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Expected Revenue:</span>
+                                    <span class="value">UGX 2,340,000</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-actions">
+                                <button class="btn btn-outline-sm edit-price-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit Price
+                                </button>
+                                <button class="btn btn-outline-sm">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <polyline points="23 20 23 14 17 14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Price History
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Soybeans Pricing Card -->
+                        <div class="pricing-card">
+                            <div class="pricing-card-header">
+                                <div class="produce-icon pink">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                    </svg>
+                                </div>
+                                <div class="pricing-card-title">
+                                    <h4>Soybeans</h4>
+                                    <span class="stock-info critical">120 kg in stock</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-details">
+                                <div class="pricing-row">
+                                    <span class="label">Cost Price (Avg):</span>
+                                    <span class="value">UGX 1,950/kg</span>
+                                </div>
+                                <div class="pricing-row highlight">
+                                    <span class="label">Selling Price:</span>
+                                    <span class="value selling-price">UGX 2,500/kg</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Profit Margin:</span>
+                                    <span class="value profit positive">28.2%</span>
+                                </div>
+                                <div class="pricing-row">
+                                    <span class="label">Expected Revenue:</span>
+                                    <span class="value">UGX 300,000</span>
+                                </div>
+                            </div>
+
+                            <div class="pricing-actions">
+                                <button class="btn btn-outline-sm edit-price-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit Price
+                                </button>
+                                <button class="btn btn-outline-sm">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="1 4 1 10 7 10"></polyline>
+                                        <polyline points="23 20 23 14 17 14"></polyline>
+                                        <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path>
+                                    </svg>
+                                    Price History
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Price History & Market Comparison -->
+                <div class="content-grid">
+                    <!-- Recent Price Changes -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Price Changes</h3>
+                            <select class="filter-select">
+                                <option>Last 7 Days</option>
+                                <option>Last 30 Days</option>
+                                <option>Last 3 Months</option>
+                            </select>
+                        </div>
+                        <div class="price-history-list">
+                            <div class="price-history-item">
+                                <div class="history-icon increase">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="18 15 12 9 6 15"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="history-details">
+                                    <h4>Grain Maize</h4>
+                                    <p>Price increased from UGX 1,700 to UGX 1,800</p>
+                                    <span class="history-date">Feb 05, 2026</span>
+                                </div>
+                                <span class="history-change positive">+5.9%</span>
+                            </div>
+
+                            <div class="price-history-item">
+                                <div class="history-icon decrease">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="6 9 12 15 18 9"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="history-details">
+                                    <h4>Beans</h4>
+                                    <p>Price decreased from UGX 2,500 to UGX 2,400</p>
+                                    <span class="history-date">Feb 03, 2026</span>
+                                </div>
+                                <span class="history-change negative">-4.0%</span>
+                            </div>
+
+                            <div class="price-history-item">
+                                <div class="history-icon increase">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="18 15 12 9 6 15"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="history-details">
+                                    <h4>G-nuts</h4>
+                                    <p>Price increased from UGX 2,800 to UGX 3,000</p>
+                                    <span class="history-date">Jan 28, 2026</span>
+                                </div>
+                                <span class="history-change positive">+7.1%</span>
+                            </div>
+
+                            <div class="price-history-item">
+                                <div class="history-icon increase">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="18 15 12 9 6 15"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="history-details">
+                                    <h4>Cow peas</h4>
+                                    <p>Price increased from UGX 2,100 to UGX 2,200</p>
+                                    <span class="history-date">Jan 25, 2026</span>
+                                </div>
+                                <span class="history-change positive">+4.8%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pricing Insights -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Pricing Insights</h3>
+                        </div>
+                        <div class="insights-list">
+                            <div class="insight-item success">
+                                <div class="insight-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="20 6 9 17 4 12"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="insight-content">
+                                    <h4>Strong Margins</h4>
+                                    <p>G-nuts has the highest profit margin at 30.4%. Consider promoting this product.</p>
+                                </div>
+                            </div>
+
+                            <div class="insight-item warning">
+                                <div class="insight-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                    </svg>
+                                </div>
+                                <div class="insight-content">
+                                    <h4>Low Stock Alert</h4>
+                                    <p>Beans and Soybeans are running low. Consider adjusting prices or restocking soon.</p>
+                                </div>
+                            </div>
+
+                            <div class="insight-item info">
+                                <div class="insight-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                    </svg>
+                                </div>
+                                <div class="insight-content">
+                                    <h4>Market Trend</h4>
+                                    <p>Grain prices have been increasing steadily. Your pricing is competitive with the market.</p>
+                                </div>
+                            </div>
+
+                            <div class="insight-item success">
+                                <div class="insight-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                        <polyline points="17 6 23 6 23 12"></polyline>
+                                    </svg>
+                                </div>
+                                <div class="insight-content">
+                                    <h4>Revenue Potential</h4>
+                                    <p>With current stock and pricing, you could generate UGX 285M in revenue.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bulk Price Update Modal -->
+    <div class="modal" id="bulkPriceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Bulk Price Update</h3>
+                <button class="modal-close" onclick="document.getElementById('bulkPriceModal').style.display='none'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="modal-description">Apply a percentage increase or decrease to all products at once</p>
+                
+                <div class="form-group">
+                    <label class="form-label">Adjustment Type</label>
+                    <select class="form-input">
+                        <option>Increase by percentage</option>
+                        <option>Decrease by percentage</option>
+                        <option>Increase by fixed amount</option>
+                        <option>Decrease by fixed amount</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Percentage/Amount</label>
+                    <input type="number" class="form-input" placeholder="Enter value" min="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox">
+                        <span>Apply to all products</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" onclick="document.getElementById('bulkPriceModal').style.display='none'">Cancel</button>
+                    <button class="btn btn-primary">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../public/js/pricing.js"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+// ====================================
+// ATTENDANT DASHBOARD
+// ====================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    const statsGrid = document.getElementById('statsGrid');
+    const availableStock = document.getElementById('availableStock');
+    const recentSales = document.getElementById('recentSales');
+    const userName = document.getElementById('userName');
+    const userBranch = document.getElementById('userBranch');
+    const welcomeUserName = document.getElementById('welcomeUserName');
+    const notificationCount = document.getElementById('notificationCount');
+
+    const showNotification = (message, type = 'success') => {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    };
+
+    // Load dashboard data
+    const loadDashboardData = async () => {
+        try {
+            // Show loading state
+            if (statsGrid) {
+                statsGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
+                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
+                            <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
+                            <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
+                        </svg>
+                        <p style="margin-top: 1rem; color: #6b7280;">Loading dashboard...</p>
+                    </div>
+                `;
+            }
+
+            // This will be replaced with actual API call
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            // Mock user data
+            const userData = {
+                name: 'Sales Attendant',
+                branch: 'Branch 1 - Kampala',
+                role: 'Attendant'
+            };
+
+            // Mock dashboard stats
+            const dashboardStats = {
+                mySales: { value: 'UGX 0', label: 'My Sales Today', trend: '0 transactions', icon: 'dollar' },
+                salesTarget: { value: '0%', label: 'Sales Target', trend: 'UGX 0 / UGX 0', icon: 'target' },
+                commission: { value: 'UGX 0', label: 'Commission', trend: 'This month', icon: 'wallet' },
+                avgSale: { value: 'UGX 0', label: 'Average Sale', trend: 'Per transaction', icon: 'chart' }
+            };
+
+            // Mock available stock
+            const stock = [];
+
+            // Mock recent sales
+            const sales = [];
+
+            updateUserInfo(userData);
+            renderStats(dashboardStats);
+            renderAvailableStock(stock);
+            renderRecentSales(sales);
+            updateNotificationCount(0);
+
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+            showNotification('Failed to load dashboard data', 'error');
+        }
+    };
+
+    // Update user info
+    const updateUserInfo = (data) => {
+        if (userName) userName.textContent = data.name;
+        if (userBranch) userBranch.textContent = data.branch;
+        if (welcomeUserName) welcomeUserName.textContent = data.name;
+    };
+
+    // Render stats cards
+    const renderStats = (stats) => {
+        if (!statsGrid) return;
+
+        const iconMap = {
+            dollar: `<line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>`,
+            target: `<circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle>`,
+            wallet: `<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path><path d="M18 12a2 2 0 0 0 0 4h4v-4z"></path>`,
+            chart: `<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>`
+        };
+
+        const colorMap = {
+            dollar: 'card-green',
+            target: 'card-blue',
+            wallet: 'card-orange',
+            chart: 'card-purple'
+        };
+
+        statsGrid.innerHTML = Object.values(stats).map(stat => `
+            <div class="stat-card ${colorMap[stat.icon]}">
+                <div class="stat-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        ${iconMap[stat.icon]}
+                    </svg>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">${stat.label}</span>
+                    <h3 class="stat-value">${stat.value}</h3>
+                    <div class="stat-trend">
+                        <span>${stat.trend}</span>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    };
+
+    // Render available stock
+    const renderAvailableStock = (stock) => {
+        if (!availableStock) return;
+
+        if (stock.length === 0) {
+            availableStock.innerHTML = `
+                <div class="empty-state">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <p style="text-align: center; color: #9ca3af;">No stock available</p>
+                </div>
+            `;
+        } else {
+            availableStock.innerHTML = stock.map(item => `
+                <div class="stock-item">
+                    <div class="stock-info">
+                        <h4>${item.produceName}</h4>
+                        <span class="stock-quantity">${item.quantity.toLocaleString()} kg available</span>
+                    </div>
+                    <div class="stock-price">UGX ${item.price.toLocaleString()}/kg</div>
+                </div>
+            `).join('');
+        }
+    };
+
+    // Render recent sales
+    const renderRecentSales = (sales) => {
+        if (!recentSales) return;
+
+        if (sales.length === 0) {
+            recentSales.innerHTML = `
+                <tr class="empty-state-row">
+                    <td colspan="4" style="text-align: center; padding: 2rem;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <p style="color: #9ca3af;">No sales yet</p>
+                    </td>
+                </tr>
+            `;
+        } else {
+            recentSales.innerHTML = sales.map(sale => `
+                <tr>
+                    <td class="transaction-id">${sale.id}</td>
+                    <td>${sale.produce}</td>
+                    <td>UGX ${sale.amount.toLocaleString()}</td>
+                    <td>${sale.date}</td>
+                </tr>
+            `).join('');
+        }
+    };
+
+    // Update notification count
+    const updateNotificationCount = (count) => {
+        if (notificationCount) {
+            notificationCount.textContent = count;
+        }
+    };
+
+    // Initial load
+    loadDashboardData();
+
+    // Refresh dashboard every 5 minutes
+    setInterval(loadDashboardData, 300000);
+});

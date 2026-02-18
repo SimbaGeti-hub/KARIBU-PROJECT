@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Karibu Groceries LTD</title>
+    <link rel="stylesheet" href="../public/css/style.css">
+    <link rel="stylesheet" href="../public/css/dashboard.css">
+    <link rel="stylesheet" href="../public/css/components.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo-small">
+                    <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25 5L5 15V35L25 45L45 35V15L25 5Z" fill="url(#gradient1)"/>
+                        <path d="M25 15L15 20V30L25 35L35 30V20L25 15Z" fill="white" opacity="0.3"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="5" y1="5" x2="45" y2="45">
+                                <stop offset="0%" stop-color="#10b981"/>
+                                <stop offset="100%" stop-color="#059669"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span>KGL</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="manager-dashboard.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+
+                <a href="add-produce.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    <span>Add Produce</span>
+                </a>
+
+                <a href="stock-view.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                    </svg>
+                    <span>Stock Entries</span>
+                </a>
+
+                <a href="record-sale.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span>Record Sale</span>
+                </a>
+
+                <a href="sales-view.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>All Sales</span>
+                </a>
+
+                <a href="inventory.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                    <span>Current Inventory</span>
+                </a>
+
+                <a href="credit-sale.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <span>Credit Sales</span>
+                </a>
+
+                <a href="pricing.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <span>Pricing</span>
+                </a>
+
+                <a href="reports.html" class="nav-item">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a href="profile.html" class="nav-item active">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span>Profile</span>
+                </a>
+                <a href="login.html" class="nav-item logout">
+                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <h1 class="page-title">My Profile</h1>
+                    <div class="breadcrumb">
+                        <span>Account</span>
+                        <span class="separator">/</span>
+                        <span class="current">Profile</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <button class="icon-btn notification-btn">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                        </svg>
+                        <span class="badge">0</span>
+                    </button>
+
+                    <div class="user-menu">
+                        <img src="https://ui-avatars.com/api/?name=User&background=3b82f6&color=fff" alt="User" class="user-avatar">
+                        <div class="user-info">
+                            <span class="user-name">User</span>
+                            <span class="user-role">Branch 1</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <div class="profile-container">
+                    <!-- Profile Header Card -->
+                    <div class="content-card profile-header-card">
+                        <div class="profile-cover"></div>
+                        <div class="profile-header-content">
+                            <div class="profile-avatar-wrapper">
+                                <img src="https://ui-avatars.com/api/?name=User&background=3b82f6&color=fff&size=120" alt="Profile" class="profile-avatar-large">
+                                <button class="avatar-edit-btn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="profile-header-info">
+                                <h2 id="profileFullName">User Name</h2>
+                                <p id="profileRole">Role • Branch</p>
+                                <div class="profile-stats">
+                                    <div class="profile-stat">
+                                        <span class="stat-value" id="profileTotalSales">0</span>
+                                        <span class="stat-label">Total Sales</span>
+                                    </div>
+                                    <div class="profile-stat">
+                                        <span class="stat-value" id="profileRevenue">UGX 0</span>
+                                        <span class="stat-label">Revenue Generated</span>
+                                    </div>
+                                    <div class="profile-stat">
+                                        <span class="stat-value" id="profileTenure">0 Days</span>
+                                        <span class="stat-label">With Company</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Content Grid -->
+                    <div class="profile-grid">
+                        <!-- Personal Information -->
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Personal Information</h3>
+                                <button class="btn btn-outline-sm" id="editPersonalInfo">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                    </svg>
+                                    Edit
+                                </button>
+                            </div>
+                            <div class="profile-info-list">
+                                <div class="info-row">
+                                    <span class="info-label">Full Name</span>
+                                    <span class="info-value" id="infoFullName">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Email Address</span>
+                                    <span class="info-value" id="infoEmail">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Phone Number</span>
+                                    <span class="info-value" id="infoPhone">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Date of Birth</span>
+                                    <span class="info-value" id="infoDOB">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Address</span>
+                                    <span class="info-value" id="infoAddress">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Employment Information -->
+                        <div class="content-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Employment Information</h3>
+                            </div>
+                            <div class="profile-info-list">
+                                <div class="info-row">
+                                    <span class="info-label">Employee ID</span>
+                                    <span class="info-value" id="infoEmployeeID">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Position</span>
+                                    <span class="info-value" id="infoPosition">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Branch</span>
+                                    <span class="info-value" id="infoBranch">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Date Joined</span>
+                                    <span class="info-value" id="infoDateJoined">-</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Employment Status</span>
+                                    <span class="status-badge success">Active</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Manager</span>
+                                    <span class="info-value" id="infoManager">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Account Settings -->
+                    <div class="content-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Account Settings</h3>
+                        </div>
+                        <div class="settings-list">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Change Password</h4>
+                                    <p>Update your password to keep your account secure</p>
+                                </div>
+                                <button class="btn btn-outline-sm">Change</button>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Email Notifications</h4>
+                                    <p>Receive email alerts for important updates</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Two-Factor Authentication</h4>
+                                    <p>Add an extra layer of security to your account</p>
+                                </div>
+                                <button class="btn btn-outline-sm">Enable</button>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>Activity Log</h4>
+                                    <p>View all account activity and login history</p>
+                                </div>
+                                <button class="btn btn-outline-sm">View Log</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../public/js/profile.js"></script>
+</body>
+</html>
