@@ -3,428 +3,282 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Produce - Karibu Groceries LTD</title>
-    <link rel="stylesheet" href="../public/css/style.css">
+    <title>Add Produce - Karibu Groceries</title>
     <link rel="stylesheet" href="../public/css/dashboard.css">
     <link rel="stylesheet" href="../public/css/components.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        .nav-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        #prevBtn {
+            background: white;
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        #prevBtn:hover:not(:disabled) {
+            background: #f3f4f6;
+            border-color: #9ca3af;
+        }
+        #nextBtn {
+            background: #10b981;
+            color: white;
+            margin-left: auto;
+        }
+        #nextBtn:hover:not(:disabled) {
+            background: #059669;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+            transform: translateY(-1px);
+        }
+        #submitBtn {
+            background: #10b981;
+            color: white;
+            margin-left: auto;
+        }
+        #submitBtn:hover:not(:disabled) {
+            background: #059669;
+            box-shadow: 0 4px 12px rgba(16,185,129,0.35);
+            transform: translateY(-1px);
+        }
+        #submitBtn:disabled {
+            background: #6ee7b7;
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <!-- Sidebar (Same as manager-dashboard) -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="brand-logo-small">
-                    <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M25 5L5 15V35L25 45L45 35V15L25 5Z" fill="url(#gradient1)"/>
-                        <path d="M25 15L15 20V30L25 35L35 30V20L25 15Z" fill="white" opacity="0.3"/>
-                        <defs>
-                            <linearGradient id="gradient1" x1="5" y1="5" x2="45" y2="45">
-                                <stop offset="0%" stop-color="#10b981"/>
-                                <stop offset="100%" stop-color="#059669"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    <span>KGL</span>
-                </div>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>Karibu Groceries</h2>
+            <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Inventory Management</p>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/html/director-dashboard.html" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Director Dashboard</span></a></li>
+            <li><a href="/html/manager-dashboard.html" data-require-role="manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Manager Dashboard</span></a></li>
+            <li><a href="/html/attendant-dashboard.html" data-require-role="attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Attendant Dashboard</span></a></li>
+            <li><a href="/html/users-management.html" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>User Management</span></a></li>
+            <li><a href="/html/inventory.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span>Inventory</span></a></li>
+            <li><a href="/html/add-produce.html" class="active" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Produce</span></a></li>
+            <li><a href="/html/record-sale.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span>Record Sale</span></a></li>
+            <li><a href="/html/sales-view.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Sales</span></a></li>
+            <li><a href="/html/credit-sale.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                <span>Credit Sales</span></a></li>
+            <li><a href="/html/pricing.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span>Pricing</span></a></li>
+            <li><a href="/html/reports.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>Reports</span></a></li>
+            <li><a href="/html/profile.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Profile</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" class="logout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>Add Produce</h1>
+                <p>Add new stock to inventory</p>
+            </div>
+        </header>
+
+        <div class="form-container">
+            <div class="step-indicators">
+                <div class="step active"><div class="step-number">1</div><div class="step-label">Produce Info</div></div>
+                <div class="step"><div class="step-number">2</div><div class="step-label">Dealer Info</div></div>
+                <div class="step"><div class="step-number">3</div><div class="step-label">Review</div></div>
             </div>
 
-            <nav class="sidebar-nav">
-                <a href="manager-dashboard.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="add-produce.html" class="nav-item active">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>Add Produce</span>
-                </a>
-
-                <a href="stock-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                    </svg>
-                    <span>Stock Entries</span>
-                </a>
-
-                <a href="record-sale.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="9" cy="21" r="1"></circle>
-                        <circle cx="20" cy="21" r="1"></circle>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                    </svg>
-                    <span>Record Sale</span>
-                </a>
-
-                <a href="sales-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <span>All Sales</span>
-                </a>
-
-                <a href="inventory.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                    </svg>
-                    <span>Current Inventory</span>
-                </a>
-
-                <a href="credit-sale.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                        <line x1="1" y1="10" x2="23" y2="10"></line>
-                    </svg>
-                    <span>Credit Sales</span>
-                </a>
-
-                <a href="pricing.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <span>Pricing</span>
-                </a>
-
-                <a href="reports.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span>Reports</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="profile.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span>Settings</span>
-                </a>
-                <a href="login.html" class="nav-item logout">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Logout</span>
-                </a>
-            </div>
-        </aside>
-
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <h1 class="page-title">Add Produce</h1>
-                    <div class="breadcrumb">
-                        <span>Procurement</span>
-                        <span class="separator">/</span>
-                        <span class="current">Add Produce</span>
+            <form id="addProduceForm">
+                <!-- Step 1 -->
+                <div class="form-section active">
+                    <h2>Produce Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="produceName">Produce Name *</label>
+                            <input type="text" id="produceName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="produceType">Produce Type *</label>
+                            <select id="produceType" required>
+                                <option value="">Select type</option>
+                                <option value="Beans">Beans</option>
+                                <option value="Grain Maize">Grain Maize</option>
+                                <option value="Cow peas">Cow peas</option>
+                                <option value="G-nuts">G-nuts</option>
+                                <option value="Soybeans">Soybeans</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="tonnage">Quantity (kg) *</label>
+                            <input type="number" id="tonnage" min="1000" step="1" required>
+                            <small>Minimum 1000 kg (1 tonne)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="totalCost">Total Cost (UGX) *</label>
+                            <input type="number" id="totalCost" min="10000" step="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="costPerKg">Cost per Kg (UGX)</label>
+                            <input type="number" id="costPerKg" readonly>
+                            <small>Auto-calculated</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="sellingPrice">Selling Price per Kg (UGX) *</label>
+                            <input type="number" id="sellingPrice" min="1" step="1" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profitMargin">Profit Margin (%)</label>
+                            <input type="number" id="profitMargin" readonly>
+                            <small>Auto-calculated</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="expectedRevenue">Expected Revenue (UGX)</label>
+                            <input type="number" id="expectedRevenue" readonly>
+                            <small>Auto-calculated</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="procurementDate">Procurement Date *</label>
+                            <input type="date" id="procurementDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="procurementTime">Procurement Time *</label>
+                            <input type="time" id="procurementTime" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="branch">Branch *</label>
+                        <select id="branch" required><option value="">Select branch</option></select>
                     </div>
                 </div>
 
-                <div class="topbar-right">
-                    <button class="icon-btn notification-btn">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                        <span class="badge">0</span>
+                <!-- Step 2 -->
+                <div class="form-section">
+                    <h2>Dealer Information</h2>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dealerType">Dealer Type *</label>
+                            <select id="dealerType" required>
+                                <option value="">Select type</option>
+                                <option value="Individual Farmer">Individual Farmer</option>
+                                <option value="Cooperative">Cooperative</option>
+                                <option value="Wholesaler">Wholesaler</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dealerName">Dealer Name *</label>
+                            <input type="text" id="dealerName" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dealerContact">Dealer Contact *</label>
+                            <input type="tel" id="dealerContact" placeholder="+256 or 0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dealerLocation">Dealer Location</label>
+                            <input type="text" id="dealerLocation">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">Notes (Optional)</label>
+                        <textarea id="notes" rows="4" placeholder="Additional information..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="form-section">
+                    <h2>Review & Submit</h2>
+                    <div class="summary-card">
+                        <h3>Produce Details</h3>
+                        <div class="summary-row"><span>Produce Name:</span><strong id="summaryProduceName">-</strong></div>
+                        <div class="summary-row"><span>Type:</span><strong id="summaryProduceType">-</strong></div>
+                        <div class="summary-row"><span>Quantity:</span><strong id="summaryQuantity">-</strong></div>
+                        <div class="summary-row"><span>Total Cost:</span><strong id="summaryTotalCost">-</strong></div>
+                        <div class="summary-row"><span>Cost per Kg:</span><strong id="summaryCostPerKg">-</strong></div>
+                        <div class="summary-row"><span>Selling Price:</span><strong id="summarySellingPrice">-</strong></div>
+                        <div class="summary-row"><span>Profit Margin:</span><strong id="summaryProfitMargin">-</strong></div>
+                        <div class="summary-row"><span>Expected Revenue:</span><strong id="summaryExpectedRevenue">-</strong></div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Dealer Details</h3>
+                        <div class="summary-row"><span>Dealer Type:</span><strong id="summaryDealerType">-</strong></div>
+                        <div class="summary-row"><span>Dealer Name:</span><strong id="summaryDealerName">-</strong></div>
+                        <div class="summary-row"><span>Procurement Date:</span><strong id="summaryProcurementDate">-</strong></div>
+                    </div>
+                </div>
+
+                <div class="form-navigation">
+                    <button type="button" id="prevBtn" class="nav-btn" style="display:none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                        Previous
                     </button>
-
-                    <div class="user-menu">
-                        <img src="https://ui-avatars.com/api/?name=Manager&background=10b981&color=fff" alt="User" class="user-avatar">
-                        <div class="user-info">
-                            <span class="user-name">Manager</span>
-                            <span class="user-role">Branch 1</span>
-                        </div>
-                    </div>
+                    <button type="button" id="nextBtn" class="nav-btn">
+                        Next
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </button>
+                    <button type="button" id="submitBtn" class="nav-btn" style="display:none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Submit Produce
+                    </button>
                 </div>
-            </header>
+            </form>
+        </div>
+    </main>
 
-            <!-- Form Content -->
-            <div class="dashboard-content">
-                <div class="form-container-wrapper">
-                    <div class="content-card form-card">
-                        <div class="card-header">
-                            <div>
-                                <h3 class="card-title">Procurement Details</h3>
-                                <p class="card-subtitle">Record new produce procurement for inventory</p>
-                            </div>
-                            <div class="form-steps">
-                                <div class="step active">
-                                    <div class="step-number">1</div>
-                                    <span>Produce Info</span>
-                                </div>
-                                <div class="step-line"></div>
-                                <div class="step">
-                                    <div class="step-number">2</div>
-                                    <span>Dealer Info</span>
-                                </div>
-                                <div class="step-line"></div>
-                                <div class="step">
-                                    <div class="step-number">3</div>
-                                    <span>Pricing</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <form class="produce-form" id="addProduceForm">
-                            <!-- Produce Information Section -->
-                            <div class="form-section active" id="section1">
-                                <h4 class="section-title">Produce Information</h4>
-                                
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="produceName" class="form-label">
-                                            Produce Name <span class="required">*</span>
-                                        </label>
-                                        <input type="text" id="produceName" name="produceName" class="form-input" placeholder="e.g., Grain Maize 001" required>
-                                        <span class="form-hint">Alpha-numeric characters allowed</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="produceType" class="form-label">
-                                            Produce Type <span class="required">*</span>
-                                        </label>
-                                        <select id="produceType" name="produceType" class="form-input" required>
-                                            <option value="">Select produce type</option>
-                                            <option value="Beans">Beans</option>
-                                            <option value="Grain Maize">Grain Maize</option>
-                                            <option value="Cow peas">Cow peas</option>
-                                            <option value="G-nuts">G-nuts</option>
-                                            <option value="Soybeans">Soybeans</option>
-                                        </select>
-                                        <span class="form-hint">Select from available types</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="tonnage" class="form-label">
-                                            Tonnage (kg) <span class="required">*</span>
-                                        </label>
-                                        <input type="number" id="tonnage" name="tonnage" class="form-input" placeholder="Enter weight in kg" min="1000" required>
-                                        <span class="form-hint">Minimum 1000 kg (1 tonne)</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="cost" class="form-label">
-                                            Cost (UGX) <span class="required">*</span>
-                                        </label>
-                                        <input type="number" id="cost" name="cost" class="form-input" placeholder="Enter cost in UGX" min="10000" required>
-                                        <span class="form-hint">Minimum 10,000 UGX</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="procurementDate" class="form-label">
-                                            Procurement Date <span class="required">*</span>
-                                        </label>
-                                        <input type="date" id="procurementDate" name="procurementDate" class="form-input" required>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="procurementTime" class="form-label">
-                                            Procurement Time <span class="required">*</span>
-                                        </label>
-                                        <input type="time" id="procurementTime" name="procurementTime" class="form-input" required>
-                                    </div>
-
-                                    <div class="form-group full-width">
-                                        <label for="branch" class="form-label">
-                                            Destination Branch <span class="required">*</span>
-                                        </label>
-                                        <select id="branch" name="branch" class="form-input" required>
-                                            <option value="">Select branch</option>
-                                            <option value="branch1">Branch 1 - Kampala</option>
-                                            <option value="branch2">Branch 2 - Entebbe</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="form-actions">
-                                    <button type="button" class="btn btn-primary" id="nextToSection2">
-                                        Next: Dealer Information
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            <polyline points="12 5 19 12 12 19"></polyline>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Dealer Information Section -->
-                            <div class="form-section" id="section2">
-                                <h4 class="section-title">Dealer Information</h4>
-                                
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="dealerType" class="form-label">
-                                            Dealer Type <span class="required">*</span>
-                                        </label>
-                                        <select id="dealerType" name="dealerType" class="form-input" required>
-                                            <option value="">Select dealer type</option>
-                                            <option value="individual">Individual Dealer</option>
-                                            <option value="company">Company</option>
-                                            <option value="farm">Own Farm</option>
-                                        </select>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="dealerName" class="form-label">
-                                            Dealer Name <span class="required">*</span>
-                                        </label>
-                                        <input type="text" id="dealerName" name="dealerName" class="form-input" placeholder="Enter dealer name" required>
-                                        <span class="form-hint">Minimum 2 characters</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="dealerContact" class="form-label">
-                                            Contact Number <span class="required">*</span>
-                                        </label>
-                                        <input type="tel" id="dealerContact" name="dealerContact" class="form-input" placeholder="+256 700 000000" required>
-                                        <span class="form-hint">Valid phone number format</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="dealerLocation" class="form-label">
-                                            Location
-                                        </label>
-                                        <input type="text" id="dealerLocation" name="dealerLocation" class="form-input" placeholder="Enter location">
-                                    </div>
-
-                                    <div class="form-group full-width">
-                                        <label for="notes" class="form-label">
-                                            Additional Notes
-                                        </label>
-                                        <textarea id="notes" name="notes" class="form-input" rows="3" placeholder="Any additional information about this procurement..."></textarea>
-                                    </div>
-                                </div>
-
-                                <div class="form-actions">
-                                    <button type="button" class="btn btn-secondary" id="backToSection1">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                                            <polyline points="12 19 5 12 12 5"></polyline>
-                                        </svg>
-                                        Previous
-                                    </button>
-                                    <button type="button" class="btn btn-primary" id="nextToSection3">
-                                        Next: Pricing
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <line x1="5" y1="12" x2="19" y2="12"></line>
-                                            <polyline points="12 5 19 12 12 19"></polyline>
-                                        </svg>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Pricing Section -->
-                            <div class="form-section" id="section3">
-                                <h4 class="section-title">Pricing Information</h4>
-                                
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label for="costPerKg" class="form-label">
-                                            Cost per KG (UGX)
-                                        </label>
-                                        <input type="number" id="costPerKg" name="costPerKg" class="form-input" readonly>
-                                        <span class="form-hint">Automatically calculated</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="sellingPrice" class="form-label">
-                                            Selling Price per KG (UGX) <span class="required">*</span>
-                                        </label>
-                                        <input type="number" id="sellingPrice" name="sellingPrice" class="form-input" placeholder="Enter selling price" min="0" required>
-                                        <span class="form-hint">Set the retail price</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="profitMargin" class="form-label">
-                                            Profit Margin (%)
-                                        </label>
-                                        <input type="number" id="profitMargin" name="profitMargin" class="form-input" readonly>
-                                        <span class="form-hint">Automatically calculated</span>
-                                    </div>
-
-                                    <div class="form-group">
-                                        <label for="expectedRevenue" class="form-label">
-                                            Expected Revenue (UGX)
-                                        </label>
-                                        <input type="number" id="expectedRevenue" name="expectedRevenue" class="form-input" readonly>
-                                        <span class="form-hint">If all stock is sold</span>
-                                    </div>
-                                </div>
-
-                                <!-- Summary Card -->
-                                <div class="summary-card">
-                                    <h5>Procurement Summary</h5>
-                                    <div class="summary-grid">
-                                        <div class="summary-item">
-                                            <span class="summary-label">Produce Type:</span>
-                                            <span class="summary-value" id="summaryType">-</span>
-                                        </div>
-                                        <div class="summary-item">
-                                            <span class="summary-label">Total Tonnage:</span>
-                                            <span class="summary-value" id="summaryTonnage">-</span>
-                                        </div>
-                                        <div class="summary-item">
-                                            <span class="summary-label">Total Cost:</span>
-                                            <span class="summary-value" id="summaryCost">-</span>
-                                        </div>
-                                        <div class="summary-item">
-                                            <span class="summary-label">Dealer:</span>
-                                            <span class="summary-value" id="summaryDealer">-</span>
-                                        </div>
-                                        <div class="summary-item">
-                                            <span class="summary-label">Branch:</span>
-                                            <span class="summary-value" id="summaryBranch">-</span>
-                                        </div>
-                                        <div class="summary-item">
-                                            <span class="summary-label">Expected Profit:</span>
-                                            <span class="summary-value success" id="summaryProfit">-</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="form-actions">
-                                    <button type="button" class="btn btn-secondary" id="backToSection2">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                                            <polyline points="12 19 5 12 12 5"></polyline>
-                                        </svg>
-                                        Previous
-                                    </button>
-                                    <button type="submit" class="btn btn-primary">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                            <polyline points="20 6 9 17 4 12"></polyline>
-                                        </svg>
-                                        Add Produce to Inventory
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <script src="../public/js/add-produce.js"></script>
+    <script src="/public/js/rbac.js"></script>
+    <script src="/public/js/api.js"></script>
+    <script src="/public/js/add-produce.js"></script>
 </body>
 </html>

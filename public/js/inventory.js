@@ -1,323 +1,366 @@
 // ====================================
-// CURRENT INVENTORY
+// INVENTORY MANAGEMENT
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Filter inputs
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    const inventoryCardsGrid = document.getElementById('inventoryCardsGrid');
+    const inventoryTableBody = document.getElementById('inventoryTableBody');
     const branchFilter = document.getElementById('branchFilter');
-    const refreshInventory = document.getElementById('refreshInventory');
-    const searchInventory = document.getElementById('searchInventory');
-    const exportInventory = document.getElementById('exportInventory');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportBtn = document.getElementById('exportBtn');
 
     // Stats elements
-    const totalStock = document.getElementById('totalStock');
-    const produceTypes = document.getElementById('produceTypes');
-    const totalValue = document.getElementById('totalValue');
-    const lowStockCount = document.getElementById('lowStockCount');
-    const outOfStockCount = document.getElementById('outOfStockCount');
+    const totalStockStat = document.getElementById('totalStock');
+    const produceTypesStat = document.getElementById('produceTypes');
+    const inventoryValueStat = document.getElementById('inventoryValue');
+    const lowStockStat = document.getElementById('lowStock');
+    const outOfStockStat = document.getElementById('outOfStock');
 
     let allInventory = [];
     let filteredInventory = [];
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
+            position: fixed; top: 20px; right: 20px;
             padding: 1rem 1.5rem;
             background: ${type === 'success' ? '#10b981' : '#ef4444'};
-            color: white;
-            border-radius: 0.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            z-index: 9999;
-            animation: slideIn 0.3s ease;
+            color: white; border-radius: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); z-index: 9999;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
+    };
+
+    const debounce = (func, wait) => {
+        let timeout;
+        return function (...args) {
+            clearTimeout(timeout);
+            timeout = setTimeout(() => func(...args), wait);
+        };
+    };
+
+    const getStockStatus = (item) => {
+        if (item.availableQuantity === 0) return 'out-of-stock';
+        const percentage = (item.availableQuantity / item.reorderLevel) * 100;
+        if (percentage < 50) return 'critical';
+        if (percentage <= 100) return 'low-stock';
+        return 'in-stock';
+    };
+
+    const getStatusLabel = (status) => ({
+        'in-stock': 'In Stock',
+        'low-stock': 'Low Stock',
+        'critical': 'Critical',
+        'out-of-stock': 'Out of Stock'
+    }[status] || status);
+
+    const getStatusColor = (status) => ({
+        'in-stock': '#10b981',
+        'low-stock': '#f59e0b',
+        'critical': '#ef4444',
+        'out-of-stock': '#6b7280'
+    }[status] || '#6b7280');
+
+    const getProduceColor = (index) => {
+        const colors = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444'];
+        return colors[index % colors.length];
+    };
+
+    // Get branch display name from a populated branch field
+    const getBranchName = (item) => {
+        if (item.branch && typeof item.branch === 'object' && item.branch.name) {
+            return item.branch.name;
+        }
+        return 'Unknown Branch';
     };
 
     // Load inventory data
-    const loadInventory = async (filters = {}) => {
-        const inventoryGrid = document.getElementById('inventoryGrid');
-        const inventoryTableBody = document.getElementById('inventoryTableBody');
-        
-        if (!inventoryGrid && !inventoryTableBody) return;
-
+    const loadInventory = async () => {
         try {
-            // Show loading state
-            if (inventoryGrid) {
-                inventoryGrid.innerHTML = `
+            if (inventoryCardsGrid) {
+                inventoryCardsGrid.innerHTML = `
                     <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
-                            <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
-                            <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
-                        </svg>
-                        <p style="margin-top: 1rem; color: #6b7280;">Loading inventory...</p>
-                    </div>
-                `;
+                        <p style="color: #6b7280;">Loading inventory...</p>
+                    </div>`;
             }
 
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            // Mock data for demonstration
-            allInventory = [];
-            filteredInventory = applyFilters(allInventory, filters);
-
-            if (filteredInventory.length === 0) {
-                if (inventoryGrid) {
-                    inventoryGrid.innerHTML = `
-                        <div class="empty-state" style="grid-column: 1 / -1;">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                            </svg>
-                            <h3 style="text-align: center; margin-bottom: 0.5rem; color: #6b7280;">No Inventory Items</h3>
-                            <p style="text-align: center; color: #9ca3af; margin-bottom: 1.5rem;">Start by adding produce to your inventory</p>
-                            <div style="text-align: center;">
-                                <button class="btn btn-primary" onclick="window.location.href='add-produce.html'">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Add Produce
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                if (inventoryTableBody) {
-                    inventoryTableBody.innerHTML = `
-                        <tr class="empty-state-row">
-                            <td colspan="10" style="text-align: center; padding: 2rem;">
-                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                                </svg>
-                                <p style="color: #9ca3af;">No inventory data available</p>
-                            </td>
-                        </tr>
-                    `;
-                }
-            } else {
-                renderInventoryCards(filteredInventory);
-                renderInventoryTable(filteredInventory);
+            if (!document.querySelector('#spinner-style')) {
+                const style = document.createElement('style');
+                style.id = 'spinner-style';
+                style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+                document.head.appendChild(style);
             }
 
-            updateInventoryStats(filteredInventory);
+            // Directors can filter by branch; others always get their own branch from the backend
+            const branchParam = user.role === 'director' && branchFilter?.value
+                ? `?branch=${branchFilter.value}`
+                : '';
+
+            const response = await fetch(`/api/inventory${branchParam}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await response.json();
+            console.log('Inventory data:', data);
+
+            if (!response.ok) throw new Error(data.error || 'Failed to load inventory');
+
+            allInventory = data.data || [];
+            filteredInventory = [...allInventory];
+
+            await loadStats();
+            renderInventory();
 
         } catch (error) {
             console.error('Error loading inventory:', error);
-            showNotification('Failed to load inventory', 'error');
+            showNotification(error.message || 'Failed to load inventory', 'error');
+
+            if (inventoryCardsGrid) {
+                inventoryCardsGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                        <p style="color: #9ca3af;">Failed to load inventory</p>
+                        <button onclick="location.reload()" style="margin-top: 1rem; padding: 0.5rem 1rem; background: #10b981; color: white; border: none; border-radius: 0.5rem; cursor: pointer;">Retry</button>
+                    </div>`;
+            }
         }
     };
 
-    // Apply filters
-    const applyFilters = (inventory, filters) => {
-        return inventory.filter(item => {
-            if (filters.branch && item.branch !== filters.branch) return false;
-            if (filters.search) {
-                const searchTerm = filters.search.toLowerCase();
-                return item.produceName.toLowerCase().includes(searchTerm) ||
-                       item.produceType.toLowerCase().includes(searchTerm);
+    // Load stats
+    const loadStats = async () => {
+        try {
+            const branchParam = user.role === 'director' && branchFilter?.value
+                ? `?branch=${branchFilter.value}`
+                : '';
+
+            const response = await fetch(`/api/inventory/stats${branchParam}`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                const stats = data.data.overall || {};
+                const byStatus = data.data.byStatus || [];
+
+                if (totalStockStat) totalStockStat.textContent = `${(stats.totalQuantity || 0).toLocaleString()} kg`;
+                if (produceTypesStat) produceTypesStat.textContent = stats.totalItems || 0;
+                if (inventoryValueStat) inventoryValueStat.textContent = `UGX ${(stats.totalValue || 0).toLocaleString()}`;
+
+                const lowStock = byStatus.find(s => s._id === 'low-stock' || s._id === 'critical');
+                const outOfStock = byStatus.find(s => s._id === 'out-of-stock');
+
+                if (lowStockStat) lowStockStat.textContent = lowStock?.count || 0;
+                if (outOfStockStat) outOfStockStat.textContent = outOfStock?.count || 0;
             }
-            return true;
-        });
+        } catch (error) {
+            console.error('Error loading stats:', error);
+        }
     };
 
-    // Render inventory cards
-    const renderInventoryCards = (inventory) => {
-        const inventoryGrid = document.getElementById('inventoryGrid');
-        if (!inventoryGrid) return;
+    const renderInventory = () => {
+        if (filteredInventory.length === 0) {
+            renderEmptyState();
+            return;
+        }
+        renderInventoryCards();
+        renderInventoryTable();
+    };
 
-        inventoryGrid.innerHTML = inventory.map((item, index) => {
-            const iconColors = ['green', 'blue', 'orange', 'purple', 'red'];
-            const iconColor = iconColors[index % iconColors.length];
-            
-            const stockPercentage = (item.availableQty / item.reorderLevel) * 100;
-            let stockStatus = 'success';
-            let stockStatusText = 'In Stock';
-            
-            if (stockPercentage <= 0) {
-                stockStatus = 'danger';
-                stockStatusText = 'Out of Stock';
-            } else if (stockPercentage <= 50) {
-                stockStatus = 'danger';
-                stockStatusText = 'Critical';
-            } else if (stockPercentage <= 100) {
-                stockStatus = 'warning';
-                stockStatusText = 'Low Stock';
-            }
+    const renderEmptyState = () => {
+        const emptyHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <h3 style="color: #1f2937; margin-bottom: 0.5rem;">No Inventory Items</h3>
+                <p style="color: #6b7280; margin-bottom: 1.5rem;">Get started by adding your first produce to inventory.</p>
+                <a href="/html/add-produce.html" style="display: inline-block; padding: 0.75rem 1.5rem; background: #10b981; color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 600;">Add Produce</a>
+            </div>`;
+
+        if (inventoryCardsGrid) inventoryCardsGrid.innerHTML = emptyHTML;
+        if (inventoryTableBody) {
+            inventoryTableBody.innerHTML = `
+                <tr><td colspan="9" style="text-align: center; padding: 2rem; color: #9ca3af;">No inventory items to display</td></tr>`;
+        }
+    };
+
+    // Render inventory cards — now includes branch badge
+    const renderInventoryCards = () => {
+        if (!inventoryCardsGrid) return;
+
+        inventoryCardsGrid.innerHTML = filteredInventory.map((item, index) => {
+            const status = getStockStatus(item);
+            const statusColor = getStatusColor(status);
+            const produceColor = getProduceColor(index);
+            const stockPercentage = Math.min(
+                item.reorderLevel > 0 ? (item.availableQuantity / item.reorderLevel) * 100 : 0,
+                100
+            );
+            const branchName = getBranchName(item);
 
             return `
-                <div class="inventory-card ${stockPercentage <= 100 ? (stockPercentage <= 50 ? 'critical-stock' : 'low-stock') : ''}">
-                    <div class="inventory-header">
-                        <div class="produce-icon ${iconColor}">
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <div class="inventory-card" style="background: white; border-radius: 0.5rem; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div style="width: 48px; height: 48px; background: ${produceColor}; border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
                                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                                 <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                             </svg>
                         </div>
-                        <span class="stock-status ${stockStatus}">${stockStatusText}</span>
+                        <span style="padding: 0.25rem 0.75rem; background: ${statusColor}20; color: ${statusColor}; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">
+                            ${getStatusLabel(status)}
+                        </span>
                     </div>
-                    <h4 class="produce-name">${item.produceName}</h4>
-                    <div class="stock-info-grid">
-                        <div class="info-item">
-                            <span class="info-label">Type</span>
-                            <span class="info-value">${item.produceType}</span>
+
+                    <h3 style="font-size: 1.125rem; font-weight: 600; color: #1f2937; margin-bottom: 0.25rem;">${item.produceName}</h3>
+                    <p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 0.5rem;">${item.produceType}</p>
+
+                    <!-- Branch badge -->
+                    <div style="display: inline-flex; align-items: center; gap: 0.25rem; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.72rem; font-weight: 600; margin-bottom: 1rem;">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                            <circle cx="12" cy="10" r="3"></circle>
+                        </svg>
+                        ${branchName}
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
+                            <span style="font-size: 0.75rem; color: #6b7280;">Stock Level</span>
+                            <span style="font-size: 0.75rem; font-weight: 600; color: #1f2937;">${stockPercentage.toFixed(0)}%</span>
                         </div>
-                        <div class="info-item">
-                            <span class="info-label">Available</span>
-                            <span class="info-value">${item.availableQty.toLocaleString()} kg</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Price/kg</span>
-                            <span class="info-value">UGX ${item.sellingPrice.toLocaleString()}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Total Value</span>
-                            <span class="info-value">UGX ${(item.availableQty * item.sellingPrice).toLocaleString()}</span>
+                        <div style="width: 100%; height: 8px; background: #e5e7eb; border-radius: 1rem; overflow: hidden;">
+                            <div style="width: ${stockPercentage}%; height: 100%; background: ${statusColor}; transition: width 0.3s;"></div>
                         </div>
                     </div>
-                    <div class="stock-bar ${stockStatus}">
-                        <div class="stock-level" style="width: ${Math.min(stockPercentage, 100)}%"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-top: 1rem; border-top: 1px solid #e5e7eb;">
+                        <div>
+                            <p style="font-size: 0.75rem; color: #6b7280; margin-bottom: 0.25rem;">Available</p>
+                            <p style="font-size: 1rem; font-weight: 600; color: #1f2937;">${item.availableQuantity.toLocaleString()} kg</p>
+                        </div>
+                        <div>
+                            <p style="font-size: 0.75rem; color: #6b7280; margin-bottom: 0.25rem;">Price/kg</p>
+                            <p style="font-size: 1rem; font-weight: 600; color: #10b981;">UGX ${item.sellingPrice.toLocaleString()}</p>
+                        </div>
                     </div>
-                    <span class="stock-percentage">${Math.round(stockPercentage)}% of reorder level</span>
-                    <div class="card-footer">
-                        <button class="btn-action secondary" onclick="viewInventoryDetails('${item.id}')">
-                            View Details
-                        </button>
-                        <button class="btn-action primary" onclick="updateStock('${item.id}')">
-                            Update Stock
-                        </button>
-                    </div>
-                </div>
-            `;
+                </div>`;
         }).join('');
     };
 
-    // Render inventory table
-    const renderInventoryTable = (inventory) => {
-        const tableBody = document.getElementById('inventoryTableBody');
-        if (!tableBody) return;
+    // Render inventory table — includes Branch column + Delete for manager/director
+    const renderInventoryTable = () => {
+        if (!inventoryTableBody) return;
 
-        tableBody.innerHTML = inventory.map(item => {
-            const stockPercentage = (item.availableQty / item.reorderLevel) * 100;
-            let stockStatus = 'success';
-            let stockStatusText = 'In Stock';
-            
-            if (stockPercentage <= 0) {
-                stockStatus = 'danger';
-                stockStatusText = 'Out of Stock';
-            } else if (stockPercentage <= 50) {
-                stockStatus = 'danger';
-                stockStatusText = 'Critical';
-            } else if (stockPercentage <= 100) {
-                stockStatus = 'warning';
-                stockStatusText = 'Low Stock';
-            }
+        const canDelete = user.role === 'manager' || user.role === 'director';
+
+        inventoryTableBody.innerHTML = filteredInventory.map(item => {
+            const status = getStockStatus(item);
+            const statusColor = getStatusColor(status);
+            const branchName = getBranchName(item);
 
             return `
                 <tr>
-                    <td>${item.produceName}</td>
+                    <td><strong>${item.produceName}</strong></td>
                     <td>${item.produceType}</td>
-                    <td>${item.availableQty.toLocaleString()}</td>
-                    <td>${item.reorderLevel.toLocaleString()}</td>
+                    <td>
+                        <span style="display: inline-flex; align-items: center; gap: 0.25rem; background: #eff6ff; color: #2563eb; padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            ${branchName}
+                        </span>
+                    </td>
+                    <td>${item.availableQuantity.toLocaleString()} kg</td>
+                    <td>${item.initialQuantity.toLocaleString()} kg</td>
+                    <td>${item.soldQuantity.toLocaleString()} kg</td>
                     <td>UGX ${item.costPrice.toLocaleString()}</td>
                     <td>UGX ${item.sellingPrice.toLocaleString()}</td>
-                    <td>UGX ${(item.availableQty * item.sellingPrice).toLocaleString()}</td>
-                    <td>${item.lastUpdated}</td>
-                    <td><span class="status-badge ${stockStatus}">${stockStatusText}</span></td>
                     <td>
-                        <button class="btn-action" onclick="editInventory('${item.id}')" title="Edit">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                            </svg>
-                        </button>
+                        <span style="padding: 0.25rem 0.75rem; background: ${statusColor}20; color: ${statusColor}; border-radius: 1rem; font-size: 0.75rem; font-weight: 600; display: inline-block;">
+                            ${getStatusLabel(status)}
+                        </span>
                     </td>
-                </tr>
-            `;
+                    ${canDelete ? `<td>
+                        <button onclick="deleteInventoryItem('${item._id}', '${item.produceName}')"
+                            style="padding:0.25rem 0.6rem;background:#ef444420;color:#ef4444;border:1px solid #ef4444;border-radius:0.375rem;font-size:0.75rem;cursor:pointer;font-weight:600;">
+                            Delete
+                        </button>
+                    </td>` : '<td></td>'}
+                </tr>`;
         }).join('');
     };
 
-    // Update inventory stats
-    const updateInventoryStats = (inventory) => {
-        const totalStockQty = inventory.reduce((sum, item) => sum + item.availableQty, 0);
-        const uniqueTypes = [...new Set(inventory.map(item => item.produceType))].length;
-        const totalVal = inventory.reduce((sum, item) => sum + (item.availableQty * item.sellingPrice), 0);
-        const lowStock = inventory.filter(item => {
-            const percentage = (item.availableQty / item.reorderLevel) * 100;
-            return percentage > 0 && percentage <= 100;
-        }).length;
-        const outOfStock = inventory.filter(item => item.availableQty === 0).length;
+    // Filter inventory
+    const filterInventory = () => {
+        const searchTerm = searchInput?.value.toLowerCase() || '';
 
-        totalStock.textContent = `${totalStockQty.toLocaleString()} kg`;
-        produceTypes.textContent = `${uniqueTypes} produce types`;
-        totalValue.textContent = `UGX ${totalVal.toLocaleString()}`;
-        lowStockCount.textContent = lowStock;
-        outOfStockCount.textContent = outOfStock;
+        filteredInventory = allInventory.filter(item => {
+            return !searchTerm ||
+                item.produceName.toLowerCase().includes(searchTerm) ||
+                item.produceType.toLowerCase().includes(searchTerm) ||
+                getBranchName(item).toLowerCase().includes(searchTerm);
+        });
+
+        renderInventory();
     };
 
     // Event listeners
-    branchFilter?.addEventListener('change', () => {
-        const filters = { branch: branchFilter.value };
-        loadInventory(filters);
-    });
-
-    refreshInventory?.addEventListener('click', () => {
+    searchInput?.addEventListener('input', debounce(filterInventory, 500));
+    branchFilter?.addEventListener('change', loadInventory);
+    refreshBtn?.addEventListener('click', () => {
         showNotification('Refreshing inventory...', 'success');
         loadInventory();
     });
-
-    searchInventory?.addEventListener('input', debounce(() => {
-        const filters = { search: searchInventory.value.trim() };
-        loadInventory(filters);
-    }, 500));
-
-    exportInventory?.addEventListener('click', () => {
-        if (filteredInventory.length === 0) {
-            showNotification('No inventory data to export', 'error');
-            return;
-        }
-        showNotification('Exporting inventory data...', 'success');
-        console.log('Exporting inventory:', filteredInventory);
+    exportBtn?.addEventListener('click', () => {
+        showNotification('Export functionality coming soon', 'success');
     });
 
-    // Debounce function
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
-    }
+    // Logout
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
+    });
 
     // Initial load
     loadInventory();
 });
 
-// Global functions
-function viewInventoryDetails(id) {
-    console.log('View inventory details:', id);
-}
+window.viewInventoryDetails = (id) => alert('Inventory details view coming soon');
+window.updateStock = (id) => alert('Stock update functionality coming soon');
+window.editInventory = (id) => alert('Edit inventory functionality coming soon');
 
-function updateStock(id) {
-    console.log('Update stock:', id);
-}
-
-function editInventory(id) {
-    console.log('Edit inventory:', id);
-}
+window.deleteInventoryItem = async (id, name) => {
+    if (!confirm(`Permanently delete "${name}" from inventory?\n\nThis will also delete the produce record. This cannot be undone.`)) return;
+    const token = localStorage.getItem('token');
+    try {
+        const res  = await fetch(`/api/inventory/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete');
+        // Remove from arrays and re-render without full reload
+        const user = JSON.parse(localStorage.getItem('user') || 'null');
+        location.reload();
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+};

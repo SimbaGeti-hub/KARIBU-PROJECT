@@ -3,6 +3,22 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication and role
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    // STRICT ROLE CHECK - Only allow director
+    if (user.role !== 'director') {
+        alert('Access denied. Director access required.');
+        RBAC.redirectToDashboard(user.role);
+        return;
+    }
+
     const overallStats = document.getElementById('overallStats');
     const branchComparison = document.getElementById('branchComparison');
     const revenueBreakdown = document.getElementById('revenueBreakdown');
@@ -13,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -24,25 +39,45 @@ document.addEventListener('DOMContentLoaded', function() {
             border-radius: 0.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             z-index: 9999;
-            animation: slideIn 0.3s ease;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
         
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
+    };
+
+    // API request helper
+    const apiRequest = async (endpoint) => {
+        try {
+            const response = await fetch(`/api${endpoint}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+                return null;
+            }
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('API Error:', error);
+            return null;
+        }
     };
 
     // Load dashboard data
     const loadDashboardData = async (dateRange = 'month') => {
         try {
-            // Show loading state
             if (overallStats) {
                 overallStats.innerHTML = `
                     <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
+                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
                             <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
                             <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
                         </svg>
@@ -51,34 +86,61 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
+            // Add spinner animation
+            if (!document.querySelector('#spinner-style')) {
+                const style = document.createElement('style');
+                style.id = 'spinner-style';
+                style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+                document.head.appendChild(style);
+            }
 
-            // Mock dashboard stats
+            // Fetch all data
+            const [salesData, usersData, branchesData, performanceData] = await Promise.all([
+                apiRequest('/sales/stats'),
+                apiRequest('/users'),
+                apiRequest('/branches'),
+                apiRequest('/reports/performance')
+            ]);
+
+            console.log('Director Dashboard Data:', { salesData, usersData, branchesData, performanceData });
+
+            // Calculate dashboard stats
             const dashboardStats = {
-                totalRevenue: { value: 'UGX 0', label: 'Total Revenue', trend: '0% from last period', icon: 'dollar' },
-                totalSales: { value: '0', label: 'Total Sales', trend: '0 transactions', icon: 'cart' },
-                totalProfit: { value: 'UGX 0', label: 'Net Profit', trend: '0% margin', icon: 'trending' },
-                activeCustomers: { value: '0', label: 'Active Customers', trend: '0 new this month', icon: 'users' }
+                totalRevenue: {
+                    value: salesData?.data?.overall?.totalRevenue 
+                        ? `UGX ${salesData.data.overall.totalRevenue.toLocaleString()}` 
+                        : 'UGX 0',
+                    label: 'Total Revenue',
+                    trend: '0% from last period',
+                    icon: 'dollar'
+                },
+                totalSales: {
+                    value: salesData?.data?.overall?.totalSales?.toString() || '0',
+                    label: 'Total Sales',
+                    trend: `${salesData?.data?.overall?.totalSales || 0} transactions`,
+                    icon: 'cart'
+                },
+                totalProfit: {
+                    value: salesData?.data?.overall?.totalProfit 
+                        ? `UGX ${salesData.data.overall.totalProfit.toLocaleString()}` 
+                        : 'UGX 0',
+                    label: 'Net Profit',
+                    trend: '0% margin',
+                    icon: 'trending'
+                },
+                activeCustomers: {
+                    value: usersData?.count?.toString() || '0',
+                    label: 'System Users',
+                    trend: `${branchesData?.count || 0} branches`,
+                    icon: 'users'
+                }
             };
 
-            // Mock branch data
-            const branches = [];
-
-            // Mock revenue breakdown
-            const revenue = [];
-
-            // Mock top performers
-            const performers = [];
-
-            // Mock transactions
-            const transactions = [];
-
             renderStats(dashboardStats);
-            renderBranchComparison(branches);
-            renderRevenueBreakdown(revenue);
-            renderTopPerformers(performers);
-            renderRecentTransactions(transactions);
+            renderBranchComparison(branchesData?.data || []);
+            renderRevenueBreakdown(salesData?.data?.bySaleType || []);
+            renderTopPerformers(performanceData?.data?.agentPerformance || []);
+            renderRecentTransactions([]);
             updateNotificationCount(0);
 
         } catch (error) {
@@ -136,6 +198,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p style="text-align: center; color: #9ca3af;">No branch data available</p>
                 </div>
             `;
+        } else {
+            branchComparison.innerHTML = branches.map(branch => `
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    <h4 style="margin-bottom: 0.5rem;">${branch.name}</h4>
+                    <p style="color: #6b7280; font-size: 0.875rem;">${branch.code} - ${branch.location.city}</p>
+                    <p style="color: #10b981; font-weight: 600; margin-top: 0.5rem;">Active</p>
+                </div>
+            `).join('');
         }
     };
 
@@ -153,6 +223,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p style="text-align: center; color: #9ca3af;">No revenue data</p>
                 </div>
             `;
+        } else {
+            revenueBreakdown.innerHTML = revenue.map(item => `
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="text-transform: capitalize; font-weight: 600;">${item._id || 'Unknown'}</span>
+                        <span style="color: #10b981; font-weight: 600;">UGX ${item.revenue.toLocaleString()}</span>
+                    </div>
+                    <p style="color: #6b7280; font-size: 0.875rem; margin-top: 0.25rem;">${item.count} transactions</p>
+                </div>
+            `).join('');
         }
     };
 
@@ -171,6 +251,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p style="text-align: center; color: #9ca3af;">No performance data</p>
                 </div>
             `;
+        } else {
+            topPerformers.innerHTML = performers.slice(0, 5).map((performer, index) => `
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 0.5rem; margin-bottom: 1rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <span style="font-weight: 600;">#${index + 1} ${performer.agentName}</span>
+                            <p style="color: #6b7280; font-size: 0.875rem;">${performer.employeeId}</p>
+                        </div>
+                        <span style="color: #10b981; font-weight: 600;">UGX ${performer.totalRevenue.toLocaleString()}</span>
+                    </div>
+                </div>
+            `).join('');
         }
     };
 
@@ -178,32 +270,44 @@ document.addEventListener('DOMContentLoaded', function() {
     const renderRecentTransactions = (transactions) => {
         if (!recentTransactions) return;
 
-        if (transactions.length === 0) {
-            recentTransactions.innerHTML = `
-                <tr class="empty-state-row">
-                    <td colspan="6" style="text-align: center; padding: 2rem;">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                            <circle cx="9" cy="21" r="1"></circle>
-                            <circle cx="20" cy="21" r="1"></circle>
-                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                        </svg>
-                        <p style="color: #9ca3af;">No recent transactions</p>
-                    </td>
-                </tr>
-            `;
-        }
+        recentTransactions.innerHTML = `
+            <tr class="empty-state-row">
+                <td colspan="6" style="text-align: center; padding: 2rem;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <p style="color: #9ca3af;">No recent transactions</p>
+                </td>
+            </tr>
+        `;
     };
 
     // Update notification count
     const updateNotificationCount = (count) => {
         if (notificationCount) {
             notificationCount.textContent = count;
+            notificationCount.style.display = count > 0 ? 'flex' : 'none';
         }
     };
 
     // Date range change
     dateRangeSelect?.addEventListener('change', () => {
         loadDashboardData(dateRangeSelect.value);
+    });
+
+    // Logout functionality
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
     });
 
     // Initial load

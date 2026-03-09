@@ -3,6 +3,22 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication and role
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    // STRICT ROLE CHECK - Only allow attendant (and director for testing)
+    if (user.role !== 'attendant' && user.role !== 'director') {
+        alert('Access denied. This is the Sales Attendant dashboard.');
+        RBAC.redirectToDashboard(user.role);
+        return;
+    }
+
     const statsGrid = document.getElementById('statsGrid');
     const availableStock = document.getElementById('availableStock');
     const recentSales = document.getElementById('recentSales');
@@ -13,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -24,25 +39,45 @@ document.addEventListener('DOMContentLoaded', function() {
             border-radius: 0.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             z-index: 9999;
-            animation: slideIn 0.3s ease;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
         
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
+    };
+
+    // API request helper
+    const apiRequest = async (endpoint) => {
+        try {
+            const response = await fetch(`/api${endpoint}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+                return null;
+            }
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('API Error:', error);
+            return null;
+        }
     };
 
     // Load dashboard data
     const loadDashboardData = async () => {
         try {
-            // Show loading state
             if (statsGrid) {
                 statsGrid.innerHTML = `
                     <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
+                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
                             <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
                             <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
                         </svg>
@@ -51,34 +86,65 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
+            // Add spinner animation
+            if (!document.querySelector('#spinner-style')) {
+                const style = document.createElement('style');
+                style.id = 'spinner-style';
+                style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+                document.head.appendChild(style);
+            }
 
-            // Mock user data
-            const userData = {
-                name: 'Sales Attendant',
-                branch: 'Branch 1 - Kampala',
-                role: 'Attendant'
-            };
+            // Fetch my sales
+            const mySalesData = await apiRequest('/sales/my-sales');
+            const inventoryData = await apiRequest('/inventory');
 
-            // Mock dashboard stats
+            console.log('Attendant Dashboard Data:', { mySalesData, inventoryData });
+
+            // Update user info
+            updateUserInfo(user);
+
+            // Calculate stats from my sales
+            const mySales = mySalesData?.data || [];
+            const todaySales = mySales.filter(sale => {
+                const saleDate = new Date(sale.saleDate);
+                const today = new Date();
+                return saleDate.toDateString() === today.toDateString();
+            });
+
+            const totalSalesToday = todaySales.reduce((sum, sale) => sum + sale.totalAmount, 0);
+            const totalSalesCount = todaySales.length;
+            const avgSale = totalSalesCount > 0 ? totalSalesToday / totalSalesCount : 0;
+
             const dashboardStats = {
-                mySales: { value: 'UGX 0', label: 'My Sales Today', trend: '0 transactions', icon: 'dollar' },
-                salesTarget: { value: '0%', label: 'Sales Target', trend: 'UGX 0 / UGX 0', icon: 'target' },
-                commission: { value: 'UGX 0', label: 'Commission', trend: 'This month', icon: 'wallet' },
-                avgSale: { value: 'UGX 0', label: 'Average Sale', trend: 'Per transaction', icon: 'chart' }
+                mySales: {
+                    value: `UGX ${totalSalesToday.toLocaleString()}`,
+                    label: 'My Sales Today',
+                    trend: `${totalSalesCount} transactions`,
+                    icon: 'dollar'
+                },
+                salesTarget: {
+                    value: '0%',
+                    label: 'Sales Target',
+                    trend: `UGX ${totalSalesToday.toLocaleString()} / UGX 0`,
+                    icon: 'target'
+                },
+                commission: {
+                    value: 'UGX 0',
+                    label: 'Commission',
+                    trend: 'This month',
+                    icon: 'wallet'
+                },
+                avgSale: {
+                    value: `UGX ${Math.round(avgSale).toLocaleString()}`,
+                    label: 'Average Sale',
+                    trend: 'Per transaction',
+                    icon: 'chart'
+                }
             };
 
-            // Mock available stock
-            const stock = [];
-
-            // Mock recent sales
-            const sales = [];
-
-            updateUserInfo(userData);
             renderStats(dashboardStats);
-            renderAvailableStock(stock);
-            renderRecentSales(sales);
+            renderAvailableStock(inventoryData?.data || []);
+            renderRecentSales(mySales.slice(0, 10));
             updateNotificationCount(0);
 
         } catch (error) {
@@ -88,10 +154,10 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     // Update user info
-    const updateUserInfo = (data) => {
-        if (userName) userName.textContent = data.name;
-        if (userBranch) userBranch.textContent = data.branch;
-        if (welcomeUserName) welcomeUserName.textContent = data.name;
+    const updateUserInfo = (userData) => {
+        if (userName) userName.textContent = `${userData.firstName} ${userData.lastName}`;
+        if (userBranch) userBranch.textContent = userData.branch?.name || 'Branch';
+        if (welcomeUserName) welcomeUserName.textContent = userData.firstName;
     };
 
     // Render stats cards
@@ -134,7 +200,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const renderAvailableStock = (stock) => {
         if (!availableStock) return;
 
-        if (stock.length === 0) {
+        const inStockItems = stock.filter(item => item.availableQuantity > 0);
+
+        if (inStockItems.length === 0) {
             availableStock.innerHTML = `
                 <div class="empty-state">
                     <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
@@ -145,13 +213,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
         } else {
-            availableStock.innerHTML = stock.map(item => `
+            availableStock.innerHTML = inStockItems.slice(0, 5).map(item => `
                 <div class="stock-item">
                     <div class="stock-info">
                         <h4>${item.produceName}</h4>
-                        <span class="stock-quantity">${item.quantity.toLocaleString()} kg available</span>
+                        <span class="stock-quantity">${item.availableQuantity.toLocaleString()} kg available</span>
                     </div>
-                    <div class="stock-price">UGX ${item.price.toLocaleString()}/kg</div>
+                    <div class="stock-price">UGX ${item.sellingPrice.toLocaleString()}/kg</div>
                 </div>
             `).join('');
         }
@@ -177,10 +245,10 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             recentSales.innerHTML = sales.map(sale => `
                 <tr>
-                    <td class="transaction-id">${sale.id}</td>
-                    <td>${sale.produce}</td>
-                    <td>UGX ${sale.amount.toLocaleString()}</td>
-                    <td>${sale.date}</td>
+                    <td class="transaction-id">${sale.saleId}</td>
+                    <td>${sale.produceName}</td>
+                    <td>UGX ${sale.totalAmount.toLocaleString()}</td>
+                    <td>${new Date(sale.saleDate).toLocaleDateString()}</td>
                 </tr>
             `).join('');
         }
@@ -190,8 +258,22 @@ document.addEventListener('DOMContentLoaded', function() {
     const updateNotificationCount = (count) => {
         if (notificationCount) {
             notificationCount.textContent = count;
+            notificationCount.style.display = count > 0 ? 'flex' : 'none';
         }
     };
+
+    // Logout functionality
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
+    });
 
     // Initial load
     loadDashboardData();

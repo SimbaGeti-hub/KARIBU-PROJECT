@@ -3,417 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Credit Sale - Karibu Groceries LTD</title>
-    <link rel="stylesheet" href="../public/css/style.css">
+    <title>Credit Sales - Karibu Groceries</title>
     <link rel="stylesheet" href="../public/css/dashboard.css">
     <link rel="stylesheet" href="../public/css/components.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="dashboard-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="brand-logo-small">
-                    <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M25 5L5 15V35L25 45L45 35V15L25 5Z" fill="url(#gradient1)"/>
-                        <path d="M25 15L15 20V30L25 35L35 30V20L25 15Z" fill="white" opacity="0.3"/>
-                        <defs>
-                            <linearGradient id="gradient1" x1="5" y1="5" x2="45" y2="45">
-                                <stop offset="0%" stop-color="#10b981"/>
-                                <stop offset="100%" stop-color="#059669"/>
-                            </linearGradient>
-                        </defs>
-                    </svg>
-                    <span>KGL</span>
-                </div>
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>Karibu Groceries</h2>
+            <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Credit Management</p>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/html/director-dashboard.html" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Director Dashboard</span>
+            </a></li>
+            <li><a href="/html/manager-dashboard.html" data-require-role="manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Manager Dashboard</span>
+            </a></li>
+            <li><a href="/html/attendant-dashboard.html" data-require-role="attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                <span>Attendant Dashboard</span>
+            </a></li>
+            <li><a href="/html/users-management.html" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <span>User Management</span>
+            </a></li>
+            <li><a href="/html/inventory.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                <span>Inventory</span>
+            </a></li>
+            <li><a href="/html/add-produce.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>Add Produce</span>
+            </a></li>
+            <li><a href="/html/record-sale.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                <span>Record Sale</span>
+            </a></li>
+            <li><a href="/html/sales-view.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                <span>Sales</span>
+            </a></li>
+            <li><a href="/html/credit-sale.html" class="active" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                <span>Credit Sales</span>
+            </a></li>
+            <li><a href="/html/pricing.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                <span>Pricing</span>
+            </a></li>
+            <li><a href="/html/reports.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span>Reports</span>
+            </a></li>
+            <li><a href="/html/profile.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                <span>Profile</span>
+            </a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#" class="logout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>Credit Sales</h1>
+                <p>Manage credit sales and payments</p>
+            </div>
+        </header>
+
+        <section class="stats-section">
+            <div class="stats-grid">
+                <div class="stat-card card-orange"><div class="stat-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg></div><div class="stat-content"><span class="stat-label">Total Due</span><h3 class="stat-value" id="totalDue">UGX 0</h3></div></div>
+                <div class="stat-card card-blue"><div class="stat-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg></div><div class="stat-content"><span class="stat-label">Pending Credits</span><h3 class="stat-value" id="pendingCredits">0</h3></div></div>
+                <div class="stat-card card-red"><div class="stat-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></div><div class="stat-content"><span class="stat-label">Overdue</span><h3 class="stat-value" id="overdueCredits">0</h3></div></div>
+                <div class="stat-card card-green"><div class="stat-icon"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg></div><div class="stat-content"><span class="stat-label">Collected</span><h3 class="stat-value" id="collected">UGX 0</h3></div></div>
+            </div>
+        </section>
+
+        <div class="content-grid">
+            <div class="form-card">
+                <h2>Record Credit Sale</h2>
+                <form id="creditSaleForm">
+                    <h3>Buyer Information</h3>
+                    <div class="form-group"><label for="buyerName">Buyer Name *</label><input type="text" id="buyerName" required></div>
+                    <div class="form-group"><label for="nationalId">National ID (NIN) *</label><input type="text" id="nationalId" placeholder="CM1234567890123456" maxlength="16" required><small>Format: CM followed by 14 digits</small></div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="buyerLocation">Location *</label><input type="text" id="buyerLocation" required></div>
+                        <div class="form-group"><label for="buyerContact">Contact *</label><input type="tel" id="buyerContact" placeholder="+256 or 0" required></div>
+                    </div>
+                    <h3>Product Information</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label for="produceType">Produce Type *</label><select id="produceType" required><option value="">Select type</option><option value="Beans">Beans</option><option value="Grain Maize">Grain Maize</option><option value="Cow peas">Cow peas</option><option value="G-nuts">G-nuts</option><option value="Soybeans">Soybeans</option></select></div>
+                        <div class="form-group"><label for="produceName">Produce Name *</label><input type="text" id="produceName" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="tonnage">Quantity (kg) *</label><input type="number" id="tonnage" min="1" step="0.01" required></div>
+                        <div class="form-group"><label for="amountDue">Amount Due (UGX) *</label><input type="number" id="amountDue" min="10000" step="1" required><small>Minimum UGX 10,000</small></div>
+                    </div>
+                    <h3>Payment Terms</h3>
+                    <div class="form-row">
+                        <div class="form-group"><label for="dispatchDate">Dispatch Date *</label><input type="date" id="dispatchDate" required></div>
+                        <div class="form-group"><label for="dueDate">Due Date *</label><input type="date" id="dueDate" required></div>
+                    </div>
+                    <div class="form-group"><label for="salesAgent">Sales Agent</label><input type="text" id="salesAgent" readonly></div>
+                    <div class="form-group"><label for="notes">Notes (Optional)</label><textarea id="notes" rows="3"></textarea></div>
+                    <button type="submit" class="btn-primary">Record Credit Sale</button>
+                </form>
             </div>
 
-            <nav class="sidebar-nav">
-                <a href="manager-dashboard.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
-
-                <a href="add-produce.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                    <span>Add Produce</span>
-                </a>
-
-                <a href="stock-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                    </svg>
-                    <span>Stock Entries</span>
-                </a>
-
-                <a href="record-sale.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="9" cy="21" r="1"></circle>
-                        <circle cx="20" cy="21" r="1"></circle>
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                    </svg>
-                    <span>Record Sale</span>
-                </a>
-
-                <a href="sales-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <span>All Sales</span>
-                </a>
-
-                <a href="inventory.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                    </svg>
-                    <span>Current Inventory</span>
-                </a>
-
-                <a href="credit-sale.html" class="nav-item active">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                        <line x1="1" y1="10" x2="23" y2="10"></line>
-                    </svg>
-                    <span>Credit Sales</span>
-                </a>
-
-                <a href="pricing.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <span>Pricing</span>
-                </a>
-
-                <a href="reports.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span>Reports</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="profile.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span>Settings</span>
-                </a>
-                <a href="login.html" class="nav-item logout">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Logout</span>
-                </a>
+            <div class="section-card">
+                <div class="card-header">
+                    <h3>Recent Credits</h3>
+                    <div class="filters">
+                        <select id="statusFilter"><option value="">All Status</option><option value="pending">Pending</option><option value="partial">Partial</option><option value="completed">Completed</option><option value="overdue">Overdue</option></select>
+                        <input type="search" id="searchInput" placeholder="Search...">
+                    </div>
+                </div>
+                <div id="creditsList"></div>
             </div>
-        </aside>
+        </div>
+    </main>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <h1 class="page-title">Credit Sales Management</h1>
-                    <div class="breadcrumb">
-                        <span>Sales</span>
-                        <span class="separator">/</span>
-                        <span class="current">Credit Sales</span>
-                    </div>
-                </div>
-
-                <div class="topbar-right">
-                    <button class="icon-btn notification-btn">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                        <span class="badge">0</span>
-                    </button>
-
-                    <div class="user-menu">
-                        <img src="https://ui-avatars.com/api/?name=Attendant&background=3b82f6&color=fff" alt="User" class="user-avatar">
-                        <div class="user-info">
-                            <span class="user-name">Sales Attendant</span>
-                            <span class="user-role">Branch 1</span>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <!-- Dashboard Content -->
-            <div class="dashboard-content">
-                <!-- Credit Stats -->
-                <div class="stats-grid stats-grid-3">
-                    <div class="stat-card card-orange">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                                <line x1="1" y1="10" x2="23" y2="10"></line>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <span class="stat-label">Total Credit Due</span>
-                            <h3 class="stat-value" id="totalCreditDue">UGX 0</h3>
-                            <div class="stat-trend">
-                                <span id="pendingTransactions">0 pending transactions</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card card-red">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <polyline points="12 6 12 12 16 14"></polyline>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <span class="stat-label">Overdue Payments</span>
-                            <h3 class="stat-value" id="overdueAmount">UGX 0</h3>
-                            <div class="stat-trend negative">
-                                <span id="overdueCount">0 overdue accounts</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card card-green">
-                        <div class="stat-icon">
-                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                        </div>
-                        <div class="stat-content">
-                            <span class="stat-label">Collected This Month</span>
-                            <h3 class="stat-value" id="collectedAmount">UGX 0</h3>
-                            <div class="stat-trend">
-                                <span id="collectedCount">0 payments received</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons and Credit List -->
-                <div class="content-grid">
-                    <!-- New Credit Sale Form -->
-                    <div class="content-card form-card">
-                        <div class="card-header">
-                            <h3 class="card-title">New Credit Sale</h3>
-                            <p class="card-subtitle">Record sale for trusted buyer on credit</p>
-                        </div>
-
-                        <form class="credit-form" id="creditSaleForm">
-                            <div class="form-group">
-                                <label for="buyerName" class="form-label">
-                                    Buyer Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="buyerName" name="buyerName" class="form-input" placeholder="Enter buyer's full name" required>
-                                <span class="form-hint">Minimum 2 characters</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="nationalId" class="form-label">
-                                    National ID (NIN) <span class="required">*</span>
-                                </label>
-                                <input type="text" id="nationalId" name="nationalId" class="form-input" placeholder="CM12345678901234" pattern="[A-Z]{2}[0-9]{14}" required>
-                                <span class="form-hint">Valid NIN format required (2 letters + 14 digits)</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="location" class="form-label">
-                                    Location <span class="required">*</span>
-                                </label>
-                                <input type="text" id="location" name="location" class="form-input" placeholder="Enter location/address" required>
-                                <span class="form-hint">Minimum 2 characters</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="contact" class="form-label">
-                                    Contact Number <span class="required">*</span>
-                                </label>
-                                <input type="tel" id="contact" name="contact" class="form-input" placeholder="+256 700 000000" required>
-                                <span class="form-hint">Valid phone format</span>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="produceType" class="form-label">
-                                    Produce Type <span class="required">*</span>
-                                </label>
-                                <select id="produceType" name="produceType" class="form-input" required>
-                                    <option value="">Select produce</option>
-                                    <option value="Beans">Beans</option>
-                                    <option value="Grain Maize">Grain Maize</option>
-                                    <option value="Cow peas">Cow peas</option>
-                                    <option value="G-nuts">G-nuts</option>
-                                    <option value="Soybeans">Soybeans</option>
-                                </select>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="produceName" class="form-label">
-                                    Produce Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="produceName" name="produceName" class="form-input" placeholder="e.g., Premium Beans Batch 001" required>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="tonnage" class="form-label">
-                                        Tonnage (kg) <span class="required">*</span>
-                                    </label>
-                                    <input type="number" id="tonnage" name="tonnage" class="form-input" placeholder="Enter quantity" min="1" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="amountDue" class="form-label">
-                                        Amount Due (UGX) <span class="required">*</span>
-                                    </label>
-                                    <input type="number" id="amountDue" name="amountDue" class="form-input" placeholder="Total amount" min="10000" required>
-                                </div>
-                            </div>
-
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="dispatchDate" class="form-label">
-                                        Dispatch Date <span class="required">*</span>
-                                    </label>
-                                    <input type="date" id="dispatchDate" name="dispatchDate" class="form-input" required>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="dueDate" class="form-label">
-                                        Payment Due Date <span class="required">*</span>
-                                    </label>
-                                    <input type="date" id="dueDate" name="dueDate" class="form-input" required>
-                                </div>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="salesAgent" class="form-label">
-                                    Sales Agent Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="salesAgent" name="salesAgent" class="form-input" readonly>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="notes" class="form-label">
-                                    Additional Notes
-                                </label>
-                                <textarea id="notes" name="notes" class="form-input" rows="2" placeholder="Any special conditions or notes..."></textarea>
-                            </div>
-
-                            <div class="form-actions">
-                                <button type="button" class="btn btn-secondary" onclick="window.location.href='manager-dashboard.html'">
-                                    Cancel
-                                </button>
-                                <button type="submit" class="btn btn-primary">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <polyline points="20 6 9 17 4 12"></polyline>
-                                    </svg>
-                                    Record Credit Sale
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    <!-- Pending Credit Sales -->
-                    <div class="content-card">
-                        <div class="card-header">
-                            <h3 class="card-title">Pending Credit Sales</h3>
-                            <div class="filter-group">
-                                <select class="filter-select" id="statusFilter">
-                                    <option value="">All Status</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="overdue">Overdue</option>
-                                    <option value="partial">Partial Payment</option>
-                                </select>
-                            </div>
-                        </div>
-                        
-                        <div class="credit-list" id="creditList">
-                            <!-- Credit items will be populated dynamically -->
-                            <div class="empty-state">
-                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                                    <line x1="1" y1="10" x2="23" y2="10"></line>
-                                </svg>
-                                <p style="text-align: center; color: #9ca3af;">No pending credit sales</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- All Credit Sales Table -->
-                <div class="content-card">
-                    <div class="card-header">
-                        <h3 class="card-title">All Credit Sales</h3>
-                        <div class="card-actions">
-                            <div class="search-box-small">
-                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <circle cx="11" cy="11" r="8"></circle>
-                                    <path d="m21 21-4.35-4.35"></path>
-                                </svg>
-                                <input type="text" placeholder="Search..." class="search-input-small" id="searchCredit">
-                            </div>
-                            <select class="filter-select" id="timeFilter">
-                                <option>All Time</option>
-                                <option>This Month</option>
-                                <option>Last Month</option>
-                                <option>This Year</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="table-container">
-                        <table class="data-table">
-                            <thead>
-                                <tr>
-                                    <th>Credit ID</th>
-                                    <th>Buyer Name</th>
-                                    <th>NIN</th>
-                                    <th>Produce</th>
-                                    <th>Quantity</th>
-                                    <th>Amount Due</th>
-                                    <th>Dispatch Date</th>
-                                    <th>Due Date</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="creditTableBody">
-                                <tr class="empty-state-row">
-                                    <td colspan="10" style="text-align: center; padding: 2rem;">
-                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                                            <line x1="1" y1="10" x2="23" y2="10"></line>
-                                        </svg>
-                                        <p style="color: #9ca3af;">No credit sales recorded</p>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </main>
-    </div>
-
-    <script src="../public/js/credit-sale.js"></script>
+    <script src="/public/js/rbac.js"></script>
+    <script src="/public/js/api.js"></script>
+    <script src="/public/js/credit-sale.js"></script>
 </body>
 </html>

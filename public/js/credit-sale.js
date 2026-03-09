@@ -1,363 +1,351 @@
 // ====================================
-// CREDIT SALE MANAGEMENT
+// CREDIT SALE - RECORD & MANAGE CREDITS
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('creditSaleForm');
-    if (!form) return;
+    const token = localStorage.getItem('token');
+    const user  = JSON.parse(localStorage.getItem('user') || 'null');
 
-    // Form inputs
-    const buyerNameInput = document.getElementById('buyerName');
-    const nationalIdInput = document.getElementById('nationalId');
-    const locationInput = document.getElementById('location');
-    const contactInput = document.getElementById('contact');
-    const produceTypeInput = document.getElementById('produceType');
-    const produceNameInput = document.getElementById('produceName');
-    const tonnageInput = document.getElementById('tonnage');
-    const amountDueInput = document.getElementById('amountDue');
-    const dispatchDateInput = document.getElementById('dispatchDate');
-    const dueDateInput = document.getElementById('dueDate');
-    const salesAgentInput = document.getElementById('salesAgent');
-    const notesInput = document.getElementById('notes');
+    if (!token || !user) { window.location.href = '/html/login.html'; return; }
 
-    // Filter inputs
-    const statusFilter = document.getElementById('statusFilter');
-    const searchCredit = document.getElementById('searchCredit');
-    const timeFilter = document.getElementById('timeFilter');
-
-    // Utility functions
-    const showError = (input, message) => {
-        const formGroup = input.closest('.form-group');
-        const existingError = formGroup.querySelector('.error-message');
-        
-        if (existingError) existingError.remove();
-        
-        input.classList.add('error');
-        const errorDiv = document.createElement('div');
-        errorDiv.className = 'error-message';
-        errorDiv.style.color = '#ef4444';
-        errorDiv.style.fontSize = '0.75rem';
-        errorDiv.style.marginTop = '0.25rem';
-        errorDiv.textContent = message;
-        formGroup.appendChild(errorDiv);
-    };
-
-    const clearError = (input) => {
-        const formGroup = input.closest('.form-group');
-        const errorMessage = formGroup.querySelector('.error-message');
-        if (errorMessage) errorMessage.remove();
-        input.classList.remove('error');
-    };
-
-    const showNotification = (message, type = 'success') => {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 1rem 1.5rem;
-            background: ${type === 'success' ? '#10b981' : '#ef4444'};
-            color: white;
-            border-radius: 0.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            z-index: 9999;
-            animation: slideIn 0.3s ease;
-        `;
-        notification.textContent = message;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
-    };
-
-    // Validate NIN format
-    const validateNIN = (nin) => {
-        // NIN format: CM followed by 14 digits
-        const ninRegex = /^[A-Z]{2}[0-9]{14}$/;
-        return ninRegex.test(nin.replace(/\s/g, '').toUpperCase());
-    };
-
-    // Validate phone number
-    const validatePhone = (phone) => {
-        const phoneRegex = /^(\+256|0)[0-9]{9}$/;
-        return phoneRegex.test(phone.replace(/\s/g, ''));
-    };
-
-    // Format NIN input
-    nationalIdInput?.addEventListener('input', function(e) {
-        let value = e.target.value.replace(/\s/g, '').toUpperCase();
-        
-        // Limit to 16 characters (2 letters + 14 digits)
-        if (value.length > 16) {
-            value = value.substring(0, 16);
-        }
-        
-        e.target.value = value;
-        
-        if (value.length > 0) {
-            if (validateNIN(value)) {
-                clearError(this);
-                this.classList.add('success');
-            } else if (value.length === 16) {
-                showError(this, 'Invalid NIN format. Should be 2 letters followed by 14 digits (e.g., CM12345678901234)');
-            }
-        }
-    });
-
-    // Real-time phone validation
-    contactInput?.addEventListener('blur', function() {
-        if (this.value && !validatePhone(this.value)) {
-            showError(this, 'Please enter a valid phone number (+256 or 0 followed by 9 digits)');
-        } else if (this.value) {
-            clearError(this);
-            this.classList.add('success');
-        }
-    });
-
-    // Auto-fill current date and sales agent
-    const now = new Date();
-    const today = now.toISOString().split('T')[0];
-    
-    if (dispatchDateInput) dispatchDateInput.value = today;
-    if (salesAgentInput) salesAgentInput.value = 'Current User'; // Will be replaced with actual user
-
-    // Set minimum due date (at least 1 day after dispatch)
-    dispatchDateInput?.addEventListener('change', function() {
-        const dispatchDate = new Date(this.value);
-        const minDueDate = new Date(dispatchDate);
-        minDueDate.setDate(minDueDate.getDate() + 1);
-        
-        dueDateInput.min = minDueDate.toISOString().split('T')[0];
-        
-        // If due date is already set and is before new minimum, clear it
-        if (dueDateInput.value && new Date(dueDateInput.value) <= dispatchDate) {
-            dueDateInput.value = '';
-        }
-    });
-
-    // Form validation and submission
-    form?.addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        let isValid = true;
-
-        // Clear previous errors
-        form.querySelectorAll('.error-message').forEach(error => error.remove());
-        form.querySelectorAll('input, select').forEach(input => {
-            input.classList.remove('error', 'success');
-        });
-
-        // Validate buyer name
-        if (buyerNameInput.value.trim().length < 2) {
-            showError(buyerNameInput, 'Buyer name must be at least 2 characters');
-            isValid = false;
-        } else {
-            buyerNameInput.classList.add('success');
-        }
-
-        // Validate NIN
-        if (!validateNIN(nationalIdInput.value)) {
-            showError(nationalIdInput, 'Invalid NIN format (e.g., CM12345678901234)');
-            isValid = false;
-        } else {
-            nationalIdInput.classList.add('success');
-        }
-
-        // Validate location
-        if (locationInput.value.trim().length < 2) {
-            showError(locationInput, 'Location must be at least 2 characters');
-            isValid = false;
-        } else {
-            locationInput.classList.add('success');
-        }
-
-        // Validate contact
-        if (!validatePhone(contactInput.value)) {
-            showError(contactInput, 'Please enter a valid phone number');
-            isValid = false;
-        } else {
-            contactInput.classList.add('success');
-        }
-
-        // Validate produce type
-        if (!produceTypeInput.value) {
-            showError(produceTypeInput, 'Please select a produce type');
-            isValid = false;
-        } else {
-            produceTypeInput.classList.add('success');
-        }
-
-        // Validate produce name
-        if (produceNameInput.value.trim().length < 2) {
-            showError(produceNameInput, 'Produce name must be at least 2 characters');
-            isValid = false;
-        } else {
-            produceNameInput.classList.add('success');
-        }
-
-        // Validate tonnage
-        const tonnage = parseFloat(tonnageInput.value);
-        if (isNaN(tonnage) || tonnage <= 0) {
-            showError(tonnageInput, 'Please enter a valid quantity');
-            isValid = false;
-        } else {
-            tonnageInput.classList.add('success');
-        }
-
-        // Validate amount due
-        const amountDue = parseFloat(amountDueInput.value);
-        if (isNaN(amountDue) || amountDue < 10000) {
-            showError(amountDueInput, 'Amount due must be at least UGX 10,000');
-            isValid = false;
-        } else {
-            amountDueInput.classList.add('success');
-        }
-
-        // Validate dispatch date
-        if (!dispatchDateInput.value) {
-            showError(dispatchDateInput, 'Please select dispatch date');
-            isValid = false;
-        } else {
-            dispatchDateInput.classList.add('success');
-        }
-
-        // Validate due date
-        if (!dueDateInput.value) {
-            showError(dueDateInput, 'Please select payment due date');
-            isValid = false;
-        } else {
-            const dispatchDate = new Date(dispatchDateInput.value);
-            const dueDate = new Date(dueDateInput.value);
-            
-            if (dueDate <= dispatchDate) {
-                showError(dueDateInput, 'Due date must be after dispatch date');
-                isValid = false;
-            } else {
-                dueDateInput.classList.add('success');
-            }
-        }
-
-        if (isValid) {
-            const submitBtn = form.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `
-                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
-                    <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
-                </svg>
-                Recording credit sale...
-            `;
-
-            try {
-                const formData = {
-                    buyerName: buyerNameInput.value.trim(),
-                    nationalId: nationalIdInput.value.trim().toUpperCase(),
-                    location: locationInput.value.trim(),
-                    contact: contactInput.value.trim(),
-                    produceType: produceTypeInput.value,
-                    produceName: produceNameInput.value.trim(),
-                    tonnage: parseFloat(tonnageInput.value),
-                    amountDue: parseFloat(amountDueInput.value),
-                    dispatchDate: dispatchDateInput.value,
-                    dueDate: dueDateInput.value,
-                    salesAgent: salesAgentInput.value,
-                    notes: notesInput.value.trim(),
-                    status: 'pending',
-                    amountPaid: 0
-                };
-
-                console.log('Credit Sale Data:', formData);
-
-                // API call will be added here
-                await new Promise(resolve => setTimeout(resolve, 1500));
-
-                showNotification('Credit sale recorded successfully!', 'success');
-                
-                // Reset form
-                form.reset();
-                form.querySelectorAll('.success').forEach(input => {
-                    input.classList.remove('success');
-                });
-                
-                if (dispatchDateInput) dispatchDateInput.value = today;
-                if (salesAgentInput) salesAgentInput.value = 'Current User';
-                
-                // Refresh credit list
-                loadCreditSales();
-
-            } catch (error) {
-                showNotification('Failed to record credit sale. Please try again.', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-            }
-        } else {
-            showNotification('Please fill in all required fields correctly', 'error');
-        }
-    });
-
-    // Load and display credit sales
-    const loadCreditSales = async () => {
-        const creditList = document.getElementById('creditList');
-        const creditTableBody = document.getElementById('creditTableBody');
-        
-        if (!creditList && !creditTableBody) return;
-
-        try {
-            // This will be replaced with actual API call
-            // For now, show empty state
-            if (creditList) {
-                creditList.innerHTML = `
-                    <div class="empty-state">
-                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
-                            <line x1="1" y1="10" x2="23" y2="10"></line>
-                        </svg>
-                        <p style="text-align: center; color: #9ca3af;">No pending credit sales</p>
-                    </div>
-                `;
-            }
-        } catch (error) {
-            console.error('Error loading credit sales:', error);
-        }
-    };
-
-    // Initial load
-    loadCreditSales();
-
-    // Filter functionality
-    statusFilter?.addEventListener('change', loadCreditSales);
-    timeFilter?.addEventListener('change', loadCreditSales);
-    searchCredit?.addEventListener('input', debounce(loadCreditSales, 500));
-
-    // Debounce function for search
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
+    if (!RBAC.canPerformAction('record-credit')) {
+        alert('Access denied. Only Managers and Directors can record credit sales.');
+        RBAC.redirectToDashboard(user.role);
+        return;
     }
 
-    // Update credit stats
-    const updateCreditStats = async () => {
-        // This will be replaced with actual API call
-        document.getElementById('totalCreditDue').textContent = 'UGX 0';
-        document.getElementById('pendingTransactions').textContent = '0 pending transactions';
-        document.getElementById('overdueAmount').textContent = 'UGX 0';
-        document.getElementById('overdueCount').textContent = '0 overdue accounts';
-        document.getElementById('collectedAmount').textContent = 'UGX 0';
-        document.getElementById('collectedCount').textContent = '0 payments received';
+    const isDirector = user.role === 'director';
+
+    // ── DOM refs ──────────────────────────────────────────────
+    const form               = document.getElementById('creditSaleForm');
+    const creditsList        = document.getElementById('creditsList');
+    const buyerNameInput     = document.getElementById('buyerName');
+    const nationalIdInput    = document.getElementById('nationalId');
+    const buyerLocationInput = document.getElementById('buyerLocation');
+    const buyerContactInput  = document.getElementById('buyerContact');
+    const produceTypeInput   = document.getElementById('produceType');
+    const produceNameInput   = document.getElementById('produceName');
+    const tonnageInput       = document.getElementById('tonnage');
+    const amountDueInput     = document.getElementById('amountDue');
+    const dispatchDateInput  = document.getElementById('dispatchDate');
+    const dueDateInput       = document.getElementById('dueDate');
+    const salesAgentInput    = document.getElementById('salesAgent');
+    const notesInput         = document.getElementById('notes');
+    const statusFilter       = document.getElementById('statusFilter');
+    const searchInput        = document.getElementById('searchInput');
+
+    // Stats
+    const totalDueStat       = document.getElementById('totalDue');
+    const pendingCreditsStat = document.getElementById('pendingCredits');
+    const overdueCreditsStat = document.getElementById('overdueCredits');
+    const collectedStat      = document.getElementById('collected');
+
+    let allCredits = [], filteredCredits = [];
+
+    // ── If director, inject a branch selector into the form ───
+    if (isDirector) {
+        const branchGroup = document.createElement('div');
+        branchGroup.className = 'form-group';
+        branchGroup.id = 'branchSelectGroup';
+        branchGroup.innerHTML = `
+            <label for="branchSelect">Branch *</label>
+            <select id="branchSelect" required>
+                <option value="">Loading branches...</option>
+            </select>`;
+        // Insert before the first h3 in the form
+        const firstH3 = form.querySelector('h3');
+        form.insertBefore(branchGroup, firstH3);
+
+        // Load branches
+        fetch('/api/branches', { headers: { 'Authorization': `Bearer ${token}` } })
+            .then(r => r.json())
+            .then(data => {
+                const sel = document.getElementById('branchSelect');
+                if (data.data && data.data.length) {
+                    sel.innerHTML = '<option value="">Select branch</option>' +
+                        data.data.map(b => `<option value="${b._id}">${b.name}</option>`).join('');
+                } else {
+                    sel.innerHTML = '<option value="">No branches found</option>';
+                }
+            })
+            .catch(() => {
+                document.getElementById('branchSelect').innerHTML = '<option value="">Failed to load branches</option>';
+            });
+    }
+
+    // ── Helpers ───────────────────────────────────────────────
+    const showError = (input, msg) => {
+        const fg = input.closest('.form-group');
+        fg.querySelector('.error-message')?.remove();
+        input.classList.add('error');
+        const d = document.createElement('div');
+        d.className = 'error-message';
+        d.style.cssText = 'color:#ef4444;font-size:0.75rem;margin-top:0.25rem;';
+        d.textContent = msg;
+        fg.appendChild(d);
+    };
+    const clearError = (input) => {
+        input.closest('.form-group')?.querySelector('.error-message')?.remove();
+        input.classList.remove('error');
+    };
+    const showNotification = (message, type = 'success') => {
+        const n = document.createElement('div');
+        n.style.cssText = `position:fixed;top:20px;right:20px;padding:1rem 1.5rem;
+            background:${type === 'success' ? '#10b981' : '#ef4444'};
+            color:white;border-radius:0.5rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);z-index:9999;`;
+        n.textContent = message;
+        document.body.appendChild(n);
+        setTimeout(() => n.remove(), 4000);
     };
 
-    updateCreditStats();
+    // ── NIN formatter ─────────────────────────────────────────
+    nationalIdInput?.addEventListener('input', function() {
+        let v = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (v.length > 0 && !v.startsWith('CM')) v = 'CM' + v.replace(/^CM/, '');
+        v = v.substring(0, 16);
+        this.value = v;
+        if (v.length === 16) {
+            if (/^CM[0-9]{14}$/.test(v)) { clearError(this); this.classList.add('success'); }
+            else showError(this, 'Invalid NIN format');
+        }
+    });
+
+    dueDateInput?.addEventListener('change', function() {
+        if (new Date(this.value) <= new Date(dispatchDateInput.value))
+            showError(this, 'Due date must be after dispatch date');
+        else clearError(this);
+    });
+
+    const today = new Date().toISOString().split('T')[0];
+    if (dispatchDateInput) dispatchDateInput.value = today;
+    if (salesAgentInput)   salesAgentInput.value = `${user.firstName} ${user.lastName}`;
+
+    // ── Load credits ──────────────────────────────────────────
+    const loadCredits = async () => {
+        if (creditsList) creditsList.innerHTML = `<div style="text-align:center;padding:2rem;color:#6b7280;">Loading credits...</div>`;
+        try {
+            const res  = await fetch('/api/credit', { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to load');
+            allCredits      = data.data || [];
+            filteredCredits = [...allCredits];
+            renderCredits();
+            loadStats();
+        } catch (err) {
+            console.error(err);
+            if (creditsList) creditsList.innerHTML = `<div style="text-align:center;padding:2rem;color:#ef4444;">${err.message}</div>`;
+        }
+    };
+
+    // ── Load stats ────────────────────────────────────────────
+    const loadStats = async () => {
+        try {
+            const res  = await fetch('/api/credit/stats', { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await res.json();
+            if (!data.success) return;
+            const overall  = data.data.overall  || {};
+            const byStatus = data.data.byStatus || [];
+            if (totalDueStat)       totalDueStat.textContent       = `UGX ${(overall.totalBalance || 0).toLocaleString()}`;
+            if (collectedStat)      collectedStat.textContent      = `UGX ${(overall.totalAmountPaid || 0).toLocaleString()}`;
+            if (overdueCreditsStat) overdueCreditsStat.textContent = data.data.overdueCount || 0;
+            const pendingCount = byStatus.filter(s => s._id === 'pending' || s._id === 'partial').reduce((s, x) => s + x.count, 0);
+            if (pendingCreditsStat) pendingCreditsStat.textContent = pendingCount;
+        } catch (err) { console.error('Stats error:', err); }
+    };
+
+    // ── Render credits ────────────────────────────────────────
+    const renderCredits = () => {
+        if (!creditsList) return;
+        if (filteredCredits.length === 0) {
+            creditsList.innerHTML = `
+                <div style="text-align:center;padding:3rem;">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 1rem;opacity:0.3;">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                    </svg>
+                    <p style="color:#9ca3af;">No credit sales found</p>
+                </div>`;
+            return;
+        }
+
+        creditsList.innerHTML = filteredCredits.map(credit => {
+            const colors = { pending:'#f59e0b', partial:'#3b82f6', completed:'#10b981', overdue:'#ef4444' };
+            const sc     = colors[credit.status] || '#6b7280';
+            const due    = new Date(credit.dueDate);
+            const late   = credit.status !== 'completed' && new Date() > due;
+            const done   = credit.status === 'completed';
+
+            const actionBtn = done
+                ? `<div style="margin-top:1rem;padding:0.5rem;background:#10b98120;color:#10b981;border-radius:0.375rem;font-size:0.875rem;font-weight:600;text-align:center;">✓ Cleared</div>`
+                : `<button onclick="markAsCleared('${credit._id}','${credit.creditId}',${credit.balance})"
+                       style="margin-top:1rem;width:100%;padding:0.6rem;background:#10b981;color:white;border:none;border-radius:0.375rem;font-size:0.875rem;font-weight:600;cursor:pointer;">
+                       ✓ Mark as Cleared
+                   </button>`;
+
+            const deleteBtn = `
+                <button onclick="deleteCreditSale('${credit._id}','${credit.creditId}')"
+                    style="margin-top:0.5rem;width:100%;padding:0.5rem;background:white;color:#ef4444;border:1px solid #ef4444;border-radius:0.375rem;font-size:0.8rem;font-weight:600;cursor:pointer;">
+                    🗑 Delete Permanently
+                </button>`;
+
+            return `
+                <div style="background:white;border-radius:0.5rem;padding:1.5rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);${done ? 'opacity:0.65;' : ''}">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:1rem;">
+                        <div>
+                            <h4 style="font-weight:600;margin-bottom:0.2rem;">${credit.buyer.name}</h4>
+                            <p style="font-size:0.8rem;color:#6b7280;">${credit.creditId}</p>
+                            <p style="font-size:0.75rem;color:#9ca3af;">${credit.produce?.name || ''} · ${credit.produce?.quantity || ''} kg</p>
+                        </div>
+                        <span style="padding:0.25rem 0.75rem;background:${sc}20;color:${sc};border-radius:1rem;font-size:0.75rem;font-weight:600;height:fit-content;text-transform:capitalize;">
+                            ${credit.status}
+                        </span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;padding-top:0.75rem;border-top:1px solid #e5e7eb;">
+                        <div><p style="font-size:0.72rem;color:#6b7280;">Amount Due</p><p style="font-weight:600;font-size:0.95rem;">UGX ${credit.amountDue.toLocaleString()}</p></div>
+                        <div><p style="font-size:0.72rem;color:#6b7280;">Balance</p><p style="font-weight:600;font-size:0.95rem;color:${credit.balance > 0 ? '#ef4444' : '#10b981'};">UGX ${credit.balance.toLocaleString()}</p></div>
+                        <div><p style="font-size:0.72rem;color:#6b7280;">Due Date</p><p style="font-weight:600;font-size:0.95rem;${late ? 'color:#ef4444;' : ''}">${due.toLocaleDateString()}</p></div>
+                        <div><p style="font-size:0.72rem;color:#6b7280;">Contact</p><p style="font-weight:600;font-size:0.95rem;">${credit.buyer.contact || '—'}</p></div>
+                    </div>
+                    ${actionBtn}
+                    ${deleteBtn}
+                </div>`;
+        }).join('');
+    };
+
+    // ── Filters ───────────────────────────────────────────────
+    const filterCredits = () => {
+        const term = searchInput?.value.toLowerCase() || '';
+        const st   = statusFilter?.value || '';
+        filteredCredits = allCredits.filter(c =>
+            (!term || c.buyer.name.toLowerCase().includes(term) || c.creditId.toLowerCase().includes(term) || (c.buyer.nationalId || '').toLowerCase().includes(term)) &&
+            (!st   || c.status === st)
+        );
+        renderCredits();
+    };
+    statusFilter?.addEventListener('change', filterCredits);
+    searchInput?.addEventListener('input', filterCredits);
+
+    // ── Form submit ───────────────────────────────────────────
+    form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        let ok = true;
+
+        form.querySelectorAll('.error-message').forEach(el => el.remove());
+        form.querySelectorAll('input,select').forEach(el => el.classList.remove('error'));
+
+        // Director branch check
+        const branchSel = document.getElementById('branchSelect');
+        if (isDirector && (!branchSel || !branchSel.value)) {
+            if (branchSel) showError(branchSel, 'Please select a branch');
+            showNotification('Please select a branch', 'error'); return;
+        }
+
+        if (buyerNameInput.value.trim().length < 2)       { showError(buyerNameInput, 'Min 2 characters'); ok = false; }
+        if (!/^CM[0-9]{14}$/.test(nationalIdInput.value)) { showError(nationalIdInput, 'Format: CM + 14 digits'); ok = false; }
+        if (buyerLocationInput.value.trim().length < 2)   { showError(buyerLocationInput, 'Min 2 characters'); ok = false; }
+        if (!/^(\+256|0)[0-9]{9}$/.test(buyerContactInput.value.replace(/\s/g,''))) { showError(buyerContactInput, 'Valid Uganda number required'); ok = false; }
+        if (!produceTypeInput.value)                       { showError(produceTypeInput, 'Select produce type'); ok = false; }
+        if (produceNameInput.value.trim().length < 2)     { showError(produceNameInput, 'Enter produce name'); ok = false; }
+        if (isNaN(parseFloat(tonnageInput.value)) || parseFloat(tonnageInput.value) <= 0) { showError(tonnageInput, 'Enter valid quantity'); ok = false; }
+        if (isNaN(parseFloat(amountDueInput.value)) || parseFloat(amountDueInput.value) < 10000) { showError(amountDueInput, 'Min UGX 10,000'); ok = false; }
+        if (!dispatchDateInput.value) { showError(dispatchDateInput, 'Select dispatch date'); ok = false; }
+        if (!dueDateInput.value)      { showError(dueDateInput, 'Select due date'); ok = false; }
+        else if (new Date(dueDateInput.value) <= new Date(dispatchDateInput.value)) { showError(dueDateInput, 'Must be after dispatch date'); ok = false; }
+
+        if (!ok) { showNotification('Please fix the errors above', 'error'); return; }
+
+        const btn = form.querySelector('button[type="submit"]');
+        const orig = btn.innerHTML;
+        btn.disabled = true; btn.textContent = 'Recording...';
+
+        try {
+            const body = {
+                buyer: {
+                    name:       buyerNameInput.value.trim(),
+                    nationalId: nationalIdInput.value.trim(),
+                    contact:    buyerContactInput.value.trim(),
+                    location:   buyerLocationInput.value.trim()
+                },
+                produceName:  produceNameInput.value.trim(),
+                produceType:  produceTypeInput.value,
+                quantity:     parseFloat(tonnageInput.value),
+                amountDue:    parseFloat(amountDueInput.value),
+                dispatchDate: dispatchDateInput.value,
+                dueDate:      dueDateInput.value,
+                notes:        notesInput?.value.trim()
+            };
+
+            // For director, send selected branch
+            if (isDirector && branchSel?.value) body.branch = branchSel.value;
+
+            const res  = await fetch('/api/credit', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to record credit sale');
+
+            showNotification('Credit sale recorded successfully!');
+            form.reset();
+            dispatchDateInput.value = today;
+            salesAgentInput.value   = `${user.firstName} ${user.lastName}`;
+            loadCredits();
+        } catch (err) {
+            showNotification(err.message, 'error');
+            btn.disabled = false; btn.innerHTML = orig;
+        }
+    });
+
+    // ── Logout ────────────────────────────────────────────────
+    document.querySelectorAll('.logout, a[href*="login.html"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Log out?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
+    });
+
+    loadCredits();
 });
+
+// ── Mark as Cleared (global) ──────────────────────────────────
+window.markAsCleared = async (id, creditId, balance) => {
+    const token = localStorage.getItem('token');
+    const msg = balance > 0
+        ? `Mark "${creditId}" as cleared?\nRemaining balance: UGX ${Number(balance).toLocaleString()}\nThis records a full payment and closes this credit.`
+        : `Mark "${creditId}" as fully cleared?`;
+    if (!confirm(msg)) return;
+
+    try {
+        const res  = await fetch(`/api/credit/${id}/clear`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to clear');
+        window.location.reload();
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+};
+
+// ── Delete credit permanently (global) ───────────────────────
+window.deleteCreditSale = async (id, creditId) => {
+    const token = localStorage.getItem('token');
+    if (!confirm(`Permanently delete credit "${creditId}"?\n\nThis will also delete the linked sale and restore stock to inventory. This cannot be undone.`)) return;
+
+    try {
+        const res  = await fetch(`/api/credit/${id}/permanent`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to delete');
+        window.location.reload();
+    } catch (err) {
+        alert('Error: ' + err.message);
+    }
+};

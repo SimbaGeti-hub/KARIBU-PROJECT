@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Data Creator - Karibu Groceries</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+        }
+        .section h2 {
+            color: #10b981;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+        }
+        button {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0.5rem 0.5rem 0.5rem 0;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        button:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .output {
+            background: #1f2937;
+            color: #10b981;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            color: #10b981;
+        }
+        .error {
+            color: #ef4444;
+        }
+        .info {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test Data Creator</h1>
+        
+        <div class="section">
+            <h2>Step 1: Create Director Account</h2>
+            <button onclick="createDirector()">Create Director</button>
+            <div id="directorOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 2: Create Branch</h2>
+            <button onclick="createBranch()" id="branchBtn" disabled>Create Branch 1</button>
+            <div id="branchOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 3: Create Manager</h2>
+            <button onclick="createManager()" id="managerBtn" disabled>Create Manager</button>
+            <div id="managerOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 4: Login as Manager</h2>
+            <button onclick="loginManager()" id="loginBtn" disabled>Login Manager</button>
+            <div id="loginOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 5: Add Test Produce</h2>
+            <button onclick="addTestProduce()" id="produceBtn" disabled>Add Produce</button>
+            <div id="produceOutput" class="output"></div>
+        </div>
+
+        <div class="section">
+            <h2>Step 6: Verify Data</h2>
+            <button onclick="verifyData()" id="verifyBtn">Check Database</button>
+            <div id="verifyOutput" class="output"></div>
+        </div>
+    </div>
+
+    <script>
+        let directorToken = '';
+        let branchId = '';
+        let managerToken = '';
+        let produceId = '';
+
+        function log(elementId, message, type = 'info') {
+            const output = document.getElementById(elementId);
+            const time = new Date().toLocaleTimeString();
+            const className = type;
+            output.innerHTML += `<div class="${className}">[${time}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        async function createDirector() {
+            log('directorOutput', '🔄 Creating director account...', 'info');
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName: "Director",
+                        lastName: "Admin",
+                        email: "director@karibu.com",
+                        phone: "0700123456",
+                        username: "director",
+                        password: "director123",
+                        role: "director"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    directorToken = data.token;
+                    log('directorOutput', '✅ Director created successfully!', 'success');
+                    log('directorOutput', `Token: ${directorToken.substring(0, 20)}...`, 'info');
+                    document.getElementById('branchBtn').disabled = false;
+                } else {
+                    log('directorOutput', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log('directorOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function createBranch() {
+            log('branchOutput', '🔄 Creating branch...', 'info');
+            
+            try {
+                const response = await fetch('/api/branches', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${directorToken}`
+                    },
+                    body: JSON.stringify({
+                        name: "Branch 1 - Kampala",
+                        code: "KLA01",
+                        location: {
+                            address: "Plot 123, Kampala Road",
+                            city: "Kampala",
+                            region: "Central"
+                        },
+                        contact: {
+                            phone: "0700123456",
+                            email: "kampala@karibu.com"
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    branchId = data.data._id;
+                    log('branchOutput', '✅ Branch created successfully!', 'success');
+                    log('branchOutput', `Branch ID: ${branchId}`, 'info');
+                    document.getElementById('managerBtn').disabled = false;
+                } else {
+                    log('branchOutput', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log('branchOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function createManager() {
+            log('managerOutput', '🔄 Creating manager account...', 'info');
+            
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        firstName: "Manager",
+                        lastName: "Test",
+                        email: "manager@karibu.com",
+                        phone: "0700234567",
+                        username: "manager",
+                        password: "manager123",
+                        role: "manager",
+                        branch: branchId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    log('managerOutput', '✅ Manager created successfully!', 'success');
+                    log('managerOutput', `Employee ID: ${data.user.employeeId}`, 'info');
+                    document.getElementById('loginBtn').disabled = false;
+                } else {
+                    log('managerOutput', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log('managerOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function loginManager() {
+            log('loginOutput', '🔄 Logging in as manager...', 'info');
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: "manager",
+                        password: "manager123",
+                        role: "manager",
+                        branch: branchId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    managerToken = data.token;
+                    log('loginOutput', '✅ Manager logged in successfully!', 'success');
+                    log('loginOutput', `Token: ${managerToken.substring(0, 20)}...`, 'info');
+                    document.getElementById('produceBtn').disabled = false;
+                } else {
+                    log('loginOutput', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log('loginOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function addTestProduce() {
+            log('produceOutput', '🔄 Adding test produce...', 'info');
+            
+            try {
+                const response = await fetch('/api/produce', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${managerToken}`
+                    },
+                    body: JSON.stringify({
+                        produceName: "Premium Red Beans",
+                        produceType: "Beans",
+                        quantity: 5000,
+                        cost: 15000000,
+                        sellingPrice: 3500,
+                        procurementDate: "2024-03-01",
+                        procurementTime: "10:00",
+                        dealer: {
+                            type: "Cooperative",
+                            name: "Masaka Farmers Cooperative",
+                            contact: "0700345678",
+                            location: "Masaka District"
+                        },
+                        notes: "High quality red beans"
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    produceId = data.data._id;
+                    log('produceOutput', '✅ Produce added successfully!', 'success');
+                    log('produceOutput', `Batch Number: ${data.data.batchNumber}`, 'info');
+                    log('produceOutput', `Cost per kg: UGX ${data.data.costPerKg}`, 'info');
+                    log('produceOutput', `Profit Margin: ${data.data.profitMargin}%`, 'info');
+                } else {
+                    log('produceOutput', `❌ Error: ${data.error}`, 'error');
+                }
+            } catch (error) {
+                log('produceOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+
+        async function verifyData() {
+            log('verifyOutput', '🔍 Checking database...', 'info');
+            
+            try {
+                // Check branches
+                const branchesRes = await fetch('/api/branches', {
+                    headers: { 'Authorization': `Bearer ${directorToken || managerToken}` }
+                });
+                const branches = await branchesRes.json();
+                log('verifyOutput', `📊 Branches: ${branches.count || 0}`, branches.count > 0 ? 'success' : 'error');
+
+                // Check produce
+                const produceRes = await fetch('/api/produce', {
+                    headers: { 'Authorization': `Bearer ${managerToken}` }
+                });
+                const produce = await produceRes.json();
+                log('verifyOutput', `📦 Produce: ${produce.count || 0}`, produce.count > 0 ? 'success' : 'error');
+
+                // Check inventory
+                const inventoryRes = await fetch('/api/inventory', {
+                    headers: { 'Authorization': `Bearer ${managerToken}` }
+                });
+                const inventory = await inventoryRes.json();
+                log('verifyOutput', `📊 Inventory: ${inventory.count || 0}`, inventory.count > 0 ? 'success' : 'error');
+
+                log('verifyOutput', '✅ Database check complete!', 'success');
+            } catch (error) {
+                log('verifyOutput', `❌ Error: ${error.message}`, 'error');
+            }
+        }
+    </script>
+</body>
+</html>

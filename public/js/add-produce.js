@@ -3,52 +3,63 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    // STRICT ROLE CHECK - Only allow manager and director
+    if (!RBAC.canPerformAction('add-produce')) {
+        alert('Access denied. Only Managers and Directors can add produce.');
+        RBAC.redirectToDashboard(user.role);
+        return;
+    }
+
     const form = document.getElementById('addProduceForm');
-    if (!form) return;
+    const sections = document.querySelectorAll('.form-section');
+    const stepIndicators = document.querySelectorAll('.step');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
 
-    let currentSection = 1;
-    const totalSections = 3;
+    let currentSection = 0;
 
-    // Form sections
-    const section1 = document.getElementById('section1');
-    const section2 = document.getElementById('section2');
-    const section3 = document.getElementById('section3');
-
-    // Navigation buttons
-    const nextToSection2Btn = document.getElementById('nextToSection2');
-    const nextToSection3Btn = document.getElementById('nextToSection3');
-    const backToSection1Btn = document.getElementById('backToSection1');
-    const backToSection2Btn = document.getElementById('backToSection2');
-
-    // Form inputs
+    // Form inputs - Section 1
     const produceNameInput = document.getElementById('produceName');
     const produceTypeInput = document.getElementById('produceType');
     const tonnageInput = document.getElementById('tonnage');
-    const costInput = document.getElementById('cost');
-    const procurementDateInput = document.getElementById('procurementDate');
-    const procurementTimeInput = document.getElementById('procurementTime');
-    const branchInput = document.getElementById('branch');
-
-    const dealerTypeInput = document.getElementById('dealerType');
-    const dealerNameInput = document.getElementById('dealerName');
-    const dealerContactInput = document.getElementById('dealerContact');
-    const dealerLocationInput = document.getElementById('dealerLocation');
-    const notesInput = document.getElementById('notes');
-
+    const totalCostInput = document.getElementById('totalCost');
     const costPerKgInput = document.getElementById('costPerKg');
     const sellingPriceInput = document.getElementById('sellingPrice');
     const profitMarginInput = document.getElementById('profitMargin');
     const expectedRevenueInput = document.getElementById('expectedRevenue');
+    const procurementDateInput = document.getElementById('procurementDate');
+    const procurementTimeInput = document.getElementById('procurementTime');
+    const branchSelect = document.getElementById('branch');
 
-    // Summary elements
-    const summaryType = document.getElementById('summaryType');
-    const summaryTonnage = document.getElementById('summaryTonnage');
-    const summaryCost = document.getElementById('summaryCost');
-    const summaryDealer = document.getElementById('summaryDealer');
-    const summaryBranch = document.getElementById('summaryBranch');
-    const summaryProfit = document.getElementById('summaryProfit');
+    // Form inputs - Section 2
+    const dealerTypeInput = document.getElementById('dealerType');
+    const dealerNameInput = document.getElementById('dealerName');
+    const dealerContactInput = document.getElementById('dealerContact');
+    const dealerLocationInput = document.getElementById('dealerLocation');
 
-    // Utility functions
+    // Form inputs - Section 3 (Summary)
+    const summaryProduceName = document.getElementById('summaryProduceName');
+    const summaryProduceType = document.getElementById('summaryProduceType');
+    const summaryQuantity = document.getElementById('summaryQuantity');
+    const summaryTotalCost = document.getElementById('summaryTotalCost');
+    const summaryCostPerKg = document.getElementById('summaryCostPerKg');
+    const summarySellingPrice = document.getElementById('summarySellingPrice');
+    const summaryProfitMargin = document.getElementById('summaryProfitMargin');
+    const summaryExpectedRevenue = document.getElementById('summaryExpectedRevenue');
+    const summaryDealerName = document.getElementById('summaryDealerName');
+    const summaryDealerType = document.getElementById('summaryDealerType');
+    const summaryProcurementDate = document.getElementById('summaryProcurementDate');
+
     const showError = (input, message) => {
         const formGroup = input.closest('.form-group');
         const existingError = formGroup.querySelector('.error-message');
@@ -74,7 +85,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -85,197 +95,47 @@ document.addEventListener('DOMContentLoaded', function() {
             border-radius: 0.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             z-index: 9999;
-            animation: slideIn 0.3s ease;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
         
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
     };
 
-    const updateStepIndicator = (step) => {
-        document.querySelectorAll('.step').forEach((stepEl, index) => {
-            if (index < step) {
-                stepEl.classList.add('active');
-            } else {
-                stepEl.classList.remove('active');
-            }
-        });
-    };
-
-    const showSection = (sectionNumber) => {
-        section1.classList.remove('active');
-        section2.classList.remove('active');
-        section3.classList.remove('active');
-
-        if (sectionNumber === 1) section1.classList.add('active');
-        if (sectionNumber === 2) section2.classList.add('active');
-        if (sectionNumber === 3) section3.classList.add('active');
-
-        currentSection = sectionNumber;
-        updateStepIndicator(sectionNumber);
-
-        // Scroll to top of form
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    // Section 1 Validation
-    const validateSection1 = () => {
-        let isValid = true;
-
-        // Clear previous errors
-        [produceNameInput, produceTypeInput, tonnageInput, costInput, 
-         procurementDateInput, procurementTimeInput, branchInput].forEach(input => {
-            clearError(input);
-        });
-
-        // Validate produce name
-        if (produceNameInput.value.trim().length < 2) {
-            showError(produceNameInput, 'Produce name must be at least 2 characters');
-            isValid = false;
-        }
-
-        // Validate produce type
-        if (!produceTypeInput.value) {
-            showError(produceTypeInput, 'Please select a produce type');
-            isValid = false;
-        }
-
-        // Validate tonnage
-        const tonnage = parseFloat(tonnageInput.value);
-        if (isNaN(tonnage) || tonnage < 1000) {
-            showError(tonnageInput, 'Tonnage must be at least 1000 kg (1 tonne)');
-            isValid = false;
-        }
-
-        // Validate cost
-        const cost = parseFloat(costInput.value);
-        if (isNaN(cost) || cost < 10000) {
-            showError(costInput, 'Cost must be at least UGX 10,000');
-            isValid = false;
-        }
-
-        // Validate procurement date
-        if (!procurementDateInput.value) {
-            showError(procurementDateInput, 'Please select procurement date');
-            isValid = false;
-        }
-
-        // Validate procurement time
-        if (!procurementTimeInput.value) {
-            showError(procurementTimeInput, 'Please select procurement time');
-            isValid = false;
-        }
-
-        // Validate branch
-        if (!branchInput.value) {
-            showError(branchInput, 'Please select a branch');
-            isValid = false;
-        }
-
-        return isValid;
-    };
-
-    // Section 2 Validation
-    const validateSection2 = () => {
-        let isValid = true;
-
-        // Clear previous errors
-        [dealerTypeInput, dealerNameInput, dealerContactInput].forEach(input => {
-            clearError(input);
-        });
-
-        // Validate dealer type
-        if (!dealerTypeInput.value) {
-            showError(dealerTypeInput, 'Please select dealer type');
-            isValid = false;
-        }
-
-        // Validate dealer name
-        if (dealerNameInput.value.trim().length < 2) {
-            showError(dealerNameInput, 'Dealer name must be at least 2 characters');
-            isValid = false;
-        }
-
-        // Validate dealer contact
-        const phoneRegex = /^(\+256|0)[0-9]{9}$/;
-        if (!phoneRegex.test(dealerContactInput.value.replace(/\s/g, ''))) {
-            showError(dealerContactInput, 'Please enter a valid phone number');
-            isValid = false;
-        }
-
-        return isValid;
-    };
-
-    // Calculate cost per kg and update section 3
-    const calculatePricing = () => {
+    // Auto-calculate fields
+    const calculateFields = () => {
         const tonnage = parseFloat(tonnageInput.value) || 0;
-        const cost = parseFloat(costInput.value) || 0;
+        const totalCost = parseFloat(totalCostInput.value) || 0;
         const sellingPrice = parseFloat(sellingPriceInput.value) || 0;
 
-        if (tonnage > 0 && cost > 0) {
-            const costPerKg = cost / tonnage;
+        if (tonnage > 0 && totalCost > 0) {
+            // Calculate cost per kg
+            const costPerKg = totalCost / tonnage;
             costPerKgInput.value = costPerKg.toFixed(2);
 
             if (sellingPrice > 0) {
-                const profitPerKg = sellingPrice - costPerKg;
-                const profitMargin = ((profitPerKg / costPerKg) * 100).toFixed(2);
-                const expectedRevenue = (sellingPrice * tonnage).toFixed(2);
-
+                // Calculate profit margin
+                const profit = sellingPrice - costPerKg;
+                const profitMargin = ((profit / costPerKg) * 100).toFixed(2);
                 profitMarginInput.value = profitMargin;
-                expectedRevenueInput.value = expectedRevenue;
+
+                // Calculate expected revenue
+                const expectedRevenue = sellingPrice * tonnage;
+                expectedRevenueInput.value = expectedRevenue.toFixed(2);
+
+                // Validate selling price
+                if (sellingPrice <= costPerKg) {
+                    showError(sellingPriceInput, 'Selling price should be greater than cost per kg');
+                } else {
+                    clearError(sellingPriceInput);
+                }
             }
         }
     };
 
-    // Update summary in section 3
-    const updateSummary = () => {
-        summaryType.textContent = produceTypeInput.options[produceTypeInput.selectedIndex]?.text || '-';
-        summaryTonnage.textContent = tonnageInput.value ? `${tonnageInput.value} kg` : '-';
-        summaryCost.textContent = costInput.value ? `UGX ${parseFloat(costInput.value).toLocaleString()}` : '-';
-        summaryDealer.textContent = dealerNameInput.value || '-';
-        summaryBranch.textContent = branchInput.options[branchInput.selectedIndex]?.text || '-';
-        
-        const expectedRevenue = parseFloat(expectedRevenueInput.value) || 0;
-        const cost = parseFloat(costInput.value) || 0;
-        const profit = expectedRevenue - cost;
-        summaryProfit.textContent = profit > 0 ? `UGX ${profit.toLocaleString()}` : '-';
-    };
-
-    // Auto-calculate when inputs change
-    tonnageInput.addEventListener('input', calculatePricing);
-    costInput.addEventListener('input', calculatePricing);
-    sellingPriceInput.addEventListener('input', calculatePricing);
-
-    // Navigation buttons
-    nextToSection2Btn?.addEventListener('click', () => {
-        if (validateSection1()) {
-            showSection(2);
-        } else {
-            showNotification('Please fill in all required fields correctly', 'error');
-        }
-    });
-
-    nextToSection3Btn?.addEventListener('click', () => {
-        if (validateSection2()) {
-            calculatePricing();
-            updateSummary();
-            showSection(3);
-        } else {
-            showNotification('Please fill in all required fields correctly', 'error');
-        }
-    });
-
-    backToSection1Btn?.addEventListener('click', () => {
-        showSection(1);
-    });
-
-    backToSection2Btn?.addEventListener('click', () => {
-        showSection(2);
-    });
+    tonnageInput?.addEventListener('input', calculateFields);
+    totalCostInput?.addEventListener('input', calculateFields);
+    sellingPriceInput?.addEventListener('input', calculateFields);
 
     // Auto-fill current date and time
     const now = new Date();
@@ -285,93 +145,287 @@ document.addEventListener('DOMContentLoaded', function() {
     if (procurementDateInput) procurementDateInput.value = today;
     if (procurementTimeInput) procurementTimeInput.value = currentTime;
 
+    // Load branches
+    const loadBranches = async () => {
+        try {
+            const response = await fetch('/api/branches', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                branchSelect.innerHTML = '<option value="">Select branch</option>';
+                data.data.forEach(branch => {
+                    const option = document.createElement('option');
+                    option.value = branch._id;
+                    option.textContent = `${branch.name} (${branch.code})`;
+                    
+                    // Pre-select user's branch if not director
+                    if (user.role !== 'director' && user.branch && user.branch._id === branch._id) {
+                        option.selected = true;
+                    }
+                    
+                    branchSelect.appendChild(option);
+                });
+
+                // For non-directors, disable branch selection
+                if (user.role !== 'director') {
+                    branchSelect.disabled = true;
+                }
+            }
+        } catch (error) {
+            console.error('Error loading branches:', error);
+            showNotification('Failed to load branches', 'error');
+        }
+    };
+
+    // Show section
+    const showSection = (index) => {
+        sections.forEach((section, i) => {
+            section.classList.toggle('active', i === index);
+        });
+
+        stepIndicators.forEach((step, i) => {
+            step.classList.toggle('active', i === index);
+            step.classList.toggle('completed', i < index);
+        });
+
+        // Update buttons
+        prevBtn.style.display = index === 0 ? 'none' : 'block';
+        nextBtn.style.display = index === sections.length - 1 ? 'none' : 'block';
+        submitBtn.style.display = index === sections.length - 1 ? 'block' : 'none';
+
+        // Update summary on last section
+        if (index === sections.length - 1) {
+            updateSummary();
+        }
+    };
+
+    // Validate section
+    const validateSection = (sectionIndex) => {
+        let isValid = true;
+
+        if (sectionIndex === 0) {
+            // Validate Section 1: Produce Information
+            if (produceNameInput.value.trim().length < 2) {
+                showError(produceNameInput, 'Produce name must be at least 2 characters');
+                isValid = false;
+            } else {
+                clearError(produceNameInput);
+            }
+
+            if (!produceTypeInput.value) {
+                showError(produceTypeInput, 'Please select produce type');
+                isValid = false;
+            } else {
+                clearError(produceTypeInput);
+            }
+
+            const tonnage = parseFloat(tonnageInput.value);
+            if (isNaN(tonnage) || tonnage < 1000) {
+                showError(tonnageInput, 'Minimum quantity is 1000 kg (1 tonne)');
+                isValid = false;
+            } else {
+                clearError(tonnageInput);
+            }
+
+            const totalCost = parseFloat(totalCostInput.value);
+            if (isNaN(totalCost) || totalCost < 10000) {
+                showError(totalCostInput, 'Minimum cost is UGX 10,000');
+                isValid = false;
+            } else {
+                clearError(totalCostInput);
+            }
+
+            const sellingPrice = parseFloat(sellingPriceInput.value);
+            const costPerKg = parseFloat(costPerKgInput.value);
+            if (isNaN(sellingPrice) || sellingPrice <= 0) {
+                showError(sellingPriceInput, 'Please enter a valid selling price');
+                isValid = false;
+            } else if (sellingPrice <= costPerKg) {
+                showError(sellingPriceInput, 'Selling price must be greater than cost per kg');
+                isValid = false;
+            } else {
+                clearError(sellingPriceInput);
+            }
+
+            if (!procurementDateInput.value) {
+                showError(procurementDateInput, 'Please select procurement date');
+                isValid = false;
+            } else {
+                clearError(procurementDateInput);
+            }
+
+            if (!procurementTimeInput.value) {
+                showError(procurementTimeInput, 'Please select procurement time');
+                isValid = false;
+            } else {
+                clearError(procurementTimeInput);
+            }
+
+            if (!branchSelect.value) {
+                showError(branchSelect, 'Please select a branch');
+                isValid = false;
+            } else {
+                clearError(branchSelect);
+            }
+
+        } else if (sectionIndex === 1) {
+            // Validate Section 2: Dealer Information
+            if (!dealerTypeInput.value) {
+                showError(dealerTypeInput, 'Please select dealer type');
+                isValid = false;
+            } else {
+                clearError(dealerTypeInput);
+            }
+
+            if (dealerNameInput.value.trim().length < 2) {
+                showError(dealerNameInput, 'Dealer name must be at least 2 characters');
+                isValid = false;
+            } else {
+                clearError(dealerNameInput);
+            }
+
+            const phoneRegex = /^(\+256|0)[0-9]{9}$/;
+            if (!phoneRegex.test(dealerContactInput.value.replace(/\s/g, ''))) {
+                showError(dealerContactInput, 'Please enter a valid phone number');
+                isValid = false;
+            } else {
+                clearError(dealerContactInput);
+            }
+        }
+
+        return isValid;
+    };
+
+    // Update summary
+    const updateSummary = () => {
+        summaryProduceName.textContent = produceNameInput.value;
+        summaryProduceType.textContent = produceTypeInput.value;
+        summaryQuantity.textContent = `${parseFloat(tonnageInput.value).toLocaleString()} kg`;
+        summaryTotalCost.textContent = `UGX ${parseFloat(totalCostInput.value).toLocaleString()}`;
+        summaryCostPerKg.textContent = `UGX ${parseFloat(costPerKgInput.value).toLocaleString()}`;
+        summarySellingPrice.textContent = `UGX ${parseFloat(sellingPriceInput.value).toLocaleString()}`;
+        summaryProfitMargin.textContent = `${parseFloat(profitMarginInput.value).toFixed(2)}%`;
+        summaryExpectedRevenue.textContent = `UGX ${parseFloat(expectedRevenueInput.value).toLocaleString()}`;
+        summaryDealerName.textContent = dealerNameInput.value;
+        summaryDealerType.textContent = dealerTypeInput.value;
+        
+        const procurementDate = new Date(procurementDateInput.value);
+        summaryProcurementDate.textContent = `${procurementDate.toLocaleDateString()} at ${procurementTimeInput.value}`;
+    };
+
+    // Next button
+    nextBtn?.addEventListener('click', () => {
+        if (validateSection(currentSection)) {
+            currentSection++;
+            showSection(currentSection);
+        } else {
+            showNotification('Please fill in all required fields correctly', 'error');
+        }
+    });
+
+    // Previous button
+    prevBtn?.addEventListener('click', () => {
+        currentSection--;
+        showSection(currentSection);
+    });
+
     // Form submission
-    form.addEventListener('submit', async function(e) {
+    submitBtn?.addEventListener('click', async (e) => {
         e.preventDefault();
 
-        // Validate selling price
-        const sellingPrice = parseFloat(sellingPriceInput.value);
-        if (isNaN(sellingPrice) || sellingPrice <= 0) {
-            showError(sellingPriceInput, 'Please enter a valid selling price');
-            showNotification('Please enter a valid selling price', 'error');
+        if (!validateSection(0) || !validateSection(1)) {
+            showNotification('Please check all sections for errors', 'error');
             return;
         }
 
-        const costPerKg = parseFloat(costPerKgInput.value);
-        if (sellingPrice <= costPerKg) {
-            showError(sellingPriceInput, 'Selling price must be higher than cost per kg');
-            showNotification('Selling price must be higher than cost per kg', 'error');
-            return;
-        }
-
-        const submitBtn = form.querySelector('button[type="submit"]');
         const originalText = submitBtn.innerHTML;
-        
         submitBtn.disabled = true;
         submitBtn.innerHTML = `
-            <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
                 <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
                 <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
             </svg>
-            Adding to inventory...
+            Adding produce...
         `;
+
+        // Add spinner animation
+        if (!document.querySelector('#spinner-style')) {
+            const style = document.createElement('style');
+            style.id = 'spinner-style';
+            style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+            document.head.appendChild(style);
+        }
 
         try {
             const formData = {
                 produceName: produceNameInput.value.trim(),
                 produceType: produceTypeInput.value,
-                tonnage: parseFloat(tonnageInput.value),
-                cost: parseFloat(costInput.value),
+                quantity: parseFloat(tonnageInput.value),
+                cost: parseFloat(totalCostInput.value),
+                sellingPrice: parseFloat(sellingPriceInput.value),
                 procurementDate: procurementDateInput.value,
                 procurementTime: procurementTimeInput.value,
-                branch: branchInput.value,
-                dealerType: dealerTypeInput.value,
-                dealerName: dealerNameInput.value.trim(),
-                dealerContact: dealerContactInput.value.trim(),
-                dealerLocation: dealerLocationInput.value.trim(),
-                notes: notesInput.value.trim(),
-                costPerKg: parseFloat(costPerKgInput.value),
-                sellingPrice: parseFloat(sellingPriceInput.value),
-                profitMargin: parseFloat(profitMarginInput.value),
-                expectedRevenue: parseFloat(expectedRevenueInput.value)
+                dealer: {
+                    type: dealerTypeInput.value,
+                    name: dealerNameInput.value.trim(),
+                    contact: dealerContactInput.value.trim(),
+                    location: dealerLocationInput.value.trim()
+                },
+                branch: branchSelect.value,
+                notes: document.getElementById('notes')?.value.trim() || ''
             };
 
-            console.log('Form Data:', formData);
+            console.log('🔄 Submitting produce:', formData);
 
-            // API call will be added here
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            const response = await fetch('/api/produce', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
 
-            showNotification('Produce added to inventory successfully!', 'success');
+            const data = await response.json();
+            console.log('📥 Produce response:', data);
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to add produce');
+            }
+
+            showNotification('Produce added successfully!', 'success');
             
             setTimeout(() => {
-                window.location.href = 'inventory.html';
+                window.location.href = '/html/inventory.html';
             }, 1500);
 
         } catch (error) {
-            showNotification('Failed to add produce. Please try again.', 'error');
+            console.error('❌ Add produce error:', error);
+            showNotification(error.message || 'Failed to add produce. Please try again.', 'error');
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
         }
     });
 
-    // Real-time validation hints
-    produceNameInput?.addEventListener('input', function() {
-        if (this.value.trim().length >= 2) {
-            clearError(this);
-        }
+    // Logout functionality
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
     });
 
-    tonnageInput?.addEventListener('input', function() {
-        const value = parseFloat(this.value);
-        if (value >= 1000) {
-            clearError(this);
-        }
-    });
-
-    costInput?.addEventListener('input', function() {
-        const value = parseFloat(this.value);
-        if (value >= 10000) {
-            clearError(this);
-        }
-    });
+    // Initialize
+    loadBranches();
+    showSection(currentSection);
 });

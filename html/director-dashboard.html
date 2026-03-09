@@ -3,266 +3,210 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Director Dashboard - Karibu Groceries LTD</title>
-    <link rel="stylesheet" href="../public/css/style.css">
+    <title>Director Dashboard - Karibu Groceries</title>
     <link rel="stylesheet" href="../public/css/dashboard.css">
     <link rel="stylesheet" href="../public/css/components.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div class="dashboard-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="brand-logo-small">
-                    <svg width="40" height="40" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M25 5L5 15V35L25 45L45 35V15L25 5Z" fill="url(#gradient1)"/>
-                        <path d="M25 15L15 20V30L25 35L35 30V20L25 15Z" fill="white" opacity="0.3"/>
-                        <defs>
-                            <linearGradient id="gradient1" x1="5" y1="5" x2="45" y2="45">
-                                <stop offset="0%" stop-color="#10b981"/>
-                                <stop offset="100%" stop-color="#059669"/>
-                            </linearGradient>
-                        </defs>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo">
+            <h2>Karibu Groceries</h2>
+            <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Director Portal</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li><a href="/html/director-dashboard.html" class="active" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </a></li>
+
+            <li><a href="/html/manager-dashboard.html" data-require-role="manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Manager Dashboard</span>
+            </a></li>
+
+            <li><a href="/html/attendant-dashboard.html" data-require-role="attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Attendant Dashboard</span>
+            </a></li>
+
+            <li><a href="/html/users-management.html" data-require-role="director">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>User Management</span>
+            </a></li>
+
+            <li><a href="/html/inventory.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <span>Inventory</span>
+            </a></li>
+
+            <li><a href="/html/add-produce.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>Add Produce</span>
+            </a></li>
+
+            <li><a href="/html/record-sale.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="9" cy="21" r="1"></circle>
+                    <circle cx="20" cy="21" r="1"></circle>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span>Record Sale</span>
+            </a></li>
+
+            <li><a href="/html/sales-view.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+                <span>Sales</span>
+            </a></li>
+
+            <li><a href="/html/credit-sale.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                </svg>
+                <span>Credit Sales</span>
+            </a></li>
+
+            <li><a href="/html/pricing.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+                <span>Pricing</span>
+            </a></li>
+
+            <li><a href="/html/reports.html" data-require-role="director,manager">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <span>Reports</span>
+            </a></li>
+
+            <li><a href="/html/profile.html" data-require-role="director,manager,attendant">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>Profile</span>
+            </a></li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <a href="#" class="logout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                    <polyline points="16 17 21 12 16 7"></polyline>
+                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="page-header">
+            <div>
+                <h1>Director Dashboard</h1>
+                <p>Complete business overview and analytics</p>
+            </div>
+            <div class="header-actions">
+                <div class="date-range-selector">
+                    <select id="dateRangeSelect">
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month" selected>This Month</option>
+                        <option value="year">This Year</option>
+                    </select>
+                </div>
+                <div class="notification-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
                     </svg>
-                    <span>KGL</span>
+                    <span class="notification-badge" id="notificationCount">0</span>
                 </div>
             </div>
+        </header>
 
-            <nav class="sidebar-nav">
-                <a href="director-dashboard.html" class="nav-item active">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <rect x="3" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="3" width="7" height="7"></rect>
-                        <rect x="14" y="14" width="7" height="7"></rect>
-                        <rect x="3" y="14" width="7" height="7"></rect>
-                    </svg>
-                    <span>Dashboard</span>
-                </a>
+        <section class="stats-section">
+            <h2>Overall Performance</h2>
+            <div class="stats-grid" id="overallStats"></div>
+        </section>
 
-                <a href="reports.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                    </svg>
-                    <span>Reports</span>
-                </a>
-
-                <a href="inventory.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                    <span>Analytics</span>
-                </a>
-
-                <a href="stock-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                    </svg>
-                    <span>All Branches</span>
-                </a>
-
-                <a href="sales-view.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <line x1="12" y1="1" x2="12" y2="23"></line>
-                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                    </svg>
-                    <span>Financial Overview</span>
-                </a>
-
-                <a href="profile.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="8.5" cy="7" r="4"></circle>
-                        <polyline points="17 11 19 13 23 9"></polyline>
-                    </svg>
-                    <span>Users Management</span>
-                </a>
-            </nav>
-
-            <div class="sidebar-footer">
-                <a href="profile.html" class="nav-item">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                    <span>Settings</span>
-                </a>
-                <a href="login.html" class="nav-item logout">
-                    <svg class="nav-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-                        <polyline points="16 17 21 12 16 7"></polyline>
-                        <line x1="21" y1="12" x2="9" y2="12"></line>
-                    </svg>
-                    <span>Logout</span>
-                </a>
+        <section class="content-section">
+            <div class="section-grid">
+                <div class="section-card">
+                    <h3>Branch Comparison</h3>
+                    <div id="branchComparison"></div>
+                </div>
+                <div class="section-card">
+                    <h3>Revenue Breakdown</h3>
+                    <div id="revenueBreakdown"></div>
+                </div>
             </div>
-        </aside>
+        </section>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Top Bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <h1 class="page-title">Executive Dashboard</h1>
-                    <div class="breadcrumb">
-                        <span>Director</span>
-                        <span class="separator">/</span>
-                        <span class="current">Dashboard</span>
-                    </div>
+        <section class="content-section">
+            <div class="section-grid">
+                <div class="section-card">
+                    <h3>Top Performers</h3>
+                    <div id="topPerformers"></div>
                 </div>
-
-                <div class="topbar-right">
-                    <div class="date-range-selector">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                        </svg>
-                        <select class="date-select" id="dateRangeSelect">
-                            <option value="today">Today</option>
-                            <option value="week">This Week</option>
-                            <option value="month" selected>This Month</option>
-                            <option value="year">This Year</option>
-                        </select>
-                    </div>
-
-                    <button class="icon-btn notification-btn">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                        <span class="badge" id="notificationCount">0</span>
-                    </button>
-
-                    <div class="user-menu">
-                        <img src="https://ui-avatars.com/api/?name=Director&background=8b5cf6&color=fff" alt="User" class="user-avatar">
-                        <div class="user-info">
-                            <span class="user-name" id="userName">Director</span>
-                            <span class="user-role">Executive</span>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <!-- Dashboard Content -->
-            <div class="dashboard-content">
-                <!-- Welcome Message -->
-                <div class="welcome-message">
-                    <h2>Good day, <span id="welcomeUserName">Director</span>!</h2>
-                    <p>Here's your business overview across all branches.</p>
-                </div>
-
-                <!-- Stats Grid -->
-                <div class="stats-grid stats-grid-4" id="overallStats">
-                    <!-- Stats will be populated dynamically -->
-                </div>
-
-                <!-- Branch Performance -->
-                <div class="content-card">
-                    <div class="card-header">
-                        <h3 class="card-title">Branch Performance Comparison</h3>
-                        <a href="stock-view.html" class="card-link">View Details</a>
-                    </div>
-                    <div class="branch-comparison" id="branchComparison">
-                        <!-- Branch data will be populated dynamically -->
-                        <div class="empty-state">
-                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-                            </svg>
-                            <p style="text-align: center; color: #9ca3af;">No branch data available</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Content Grid -->
-                <div class="content-grid">
-                    <!-- Revenue Breakdown -->
-                    <div class="content-card">
-                        <div class="card-header">
-                            <h3 class="card-title">Revenue by Produce</h3>
-                        </div>
-                        <div class="revenue-breakdown" id="revenueBreakdown">
-                            <!-- Revenue data will be populated dynamically -->
-                            <div class="empty-state">
-                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                    <line x1="12" y1="1" x2="12" y2="23"></line>
-                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-                                </svg>
-                                <p style="text-align: center; color: #9ca3af;">No revenue data</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Top Performers -->
-                    <div class="content-card">
-                        <div class="card-header">
-                            <h3 class="card-title">Top Performing Staff</h3>
-                        </div>
-                        <div class="performers-list" id="topPerformers">
-                            <!-- Top performers will be populated dynamically -->
-                            <div class="empty-state">
-                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                                    <circle cx="8.5" cy="7" r="4"></circle>
-                                    <polyline points="17 11 19 13 23 9"></polyline>
-                                </svg>
-                                <p style="text-align: center; color: #9ca3af;">No performance data</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Key Metrics -->
-                <div class="content-card">
-                    <div class="card-header">
-                        <h3 class="card-title">Key Business Metrics</h3>
-                    </div>
-                    <div class="metrics-grid" id="keyMetrics">
-                        <!-- Metrics will be populated dynamically -->
-                    </div>
-                </div>
-
-                <!-- Recent Activity -->
-                <div class="content-card">
-                    <div class="card-header">
-                        <h3 class="card-title">Recent Transactions</h3>
-                        <a href="sales-view.html" class="card-link">View All</a>
-                    </div>
+                <div class="section-card">
+                    <h3>Recent Transactions</h3>
                     <div class="table-container">
-                        <table class="data-table">
+                        <table>
                             <thead>
                                 <tr>
+                                    <th>Date</th>
                                     <th>Transaction ID</th>
                                     <th>Branch</th>
                                     <th>Type</th>
                                     <th>Amount</th>
-                                    <th>Date</th>
-                                    <th>Status</th>
+                                    <th>Agent</th>
                                 </tr>
                             </thead>
-                            <tbody id="recentTransactions">
-                                <tr class="empty-state-row">
-                                    <td colspan="6" style="text-align: center; padding: 2rem;">
-                                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                            <circle cx="9" cy="21" r="1"></circle>
-                                            <circle cx="20" cy="21" r="1"></circle>
-                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                        </svg>
-                                        <p style="color: #9ca3af;">No recent transactions</p>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="recentTransactions"></tbody>
                         </table>
                     </div>
                 </div>
             </div>
-        </main>
-    </div>
+        </section>
+    </main>
 
-    <script src="../public/js/director-dashboard.js"></script>
+    <script src="/public/js/rbac.js"></script>
+    <script src="/public/js/api.js"></script>
+    <script src="/public/js/director-dashboard.js"></script>
 </body>
 </html>

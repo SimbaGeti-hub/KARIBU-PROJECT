@@ -3,6 +3,15 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
     const form = document.getElementById('recordSaleForm');
     if (!form) return;
 
@@ -23,7 +32,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const summarySubtotal = document.getElementById('summarySubtotal');
     const summaryTotal = document.getElementById('summaryTotal');
 
-    // Utility functions
+    let availableInventory = [];
+    let selectedProduce = null;
+
     const showError = (input, message) => {
         const formGroup = input.closest('.form-group');
         const existingError = formGroup.querySelector('.error-message');
@@ -49,7 +60,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -60,15 +70,11 @@ document.addEventListener('DOMContentLoaded', function() {
             border-radius: 0.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             z-index: 9999;
-            animation: slideIn 0.3s ease;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
         
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
     };
 
     // Calculate total amount
@@ -88,38 +94,85 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Auto-calculate when inputs change
     tonnageInput?.addEventListener('input', calculateTotal);
     pricePerKgInput?.addEventListener('input', calculateTotal);
 
-    // Load available produce (mock data - will be replaced with API call)
-    const loadAvailableProduce = () => {
-        // This will be replaced with actual API call
-        const mockProduce = [
-            { id: 1, name: 'Premium Beans Batch 001', type: 'Beans', price: 3500 },
-            { id: 2, name: 'Grain Maize 2024', type: 'Grain Maize', price: 2800 },
-            { id: 3, name: 'Quality Cow peas', type: 'Cow peas', price: 4200 }
-        ];
+    // Load available produce from inventory
+    const loadAvailableProduce = async () => {
+        try {
+            const response = await fetch('/api/inventory', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-        produceNameInput.innerHTML = '<option value="">Select produce</option>';
-        mockProduce.forEach(produce => {
-            const option = document.createElement('option');
-            option.value = produce.id;
-            option.textContent = `${produce.name} - ${produce.type}`;
-            option.dataset.price = produce.price;
-            produceNameInput.appendChild(option);
-        });
+            const data = await response.json();
+
+            if (data.success && data.data) {
+                availableInventory = data.data.filter(item => item.availableQuantity > 0);
+
+                produceNameInput.innerHTML = '<option value="">Select produce</option>';
+                
+                if (availableInventory.length === 0) {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'No stock available';
+                    option.disabled = true;
+                    produceNameInput.appendChild(option);
+                    showNotification('No stock available. Please add produce first.', 'error');
+                    return;
+                }
+
+                availableInventory.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.produce._id;
+                    option.textContent = `${item.produceName} - ${item.produceType} (${item.availableQuantity} kg available)`;
+                    option.dataset.price = item.sellingPrice;
+                    option.dataset.available = item.availableQuantity;
+                    option.dataset.produceId = item.produce._id;
+                    produceNameInput.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading produce:', error);
+            showNotification('Failed to load available produce', 'error');
+        }
     };
 
-    // Update price when produce is selected
+    // Update price and validate quantity when produce is selected
     produceNameInput?.addEventListener('change', function() {
         const selectedOption = this.options[this.selectedIndex];
         if (selectedOption && selectedOption.dataset.price) {
+            selectedProduce = {
+                id: selectedOption.value,
+                price: parseFloat(selectedOption.dataset.price),
+                available: parseFloat(selectedOption.dataset.available),
+                name: selectedOption.textContent
+            };
+
             pricePerKgInput.value = selectedOption.dataset.price;
+            pricePerKgInput.readOnly = true;
             calculateTotal();
+
+            // Clear previous quantity
+            tonnageInput.value = '';
+            clearError(tonnageInput);
         } else {
+            selectedProduce = null;
             pricePerKgInput.value = '';
+            pricePerKgInput.readOnly = false;
             calculateTotal();
+        }
+    });
+
+    // Validate quantity against available stock
+    tonnageInput?.addEventListener('input', function() {
+        const quantity = parseFloat(this.value);
+        
+        if (selectedProduce && quantity > selectedProduce.available) {
+            showError(this, `Only ${selectedProduce.available} kg available in stock`);
+        } else if (quantity > 0) {
+            clearError(this);
         }
     });
 
@@ -130,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     if (saleDateInput) saleDateInput.value = today;
     if (saleTimeInput) saleTimeInput.value = currentTime;
-    if (salesAgentInput) salesAgentInput.value = 'Current User'; // Will be replaced with actual user
+    if (salesAgentInput) salesAgentInput.value = `${user.firstName} ${user.lastName}`;
 
     // Load produce on page load
     loadAvailableProduce();
@@ -158,6 +211,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (isNaN(tonnage) || tonnage <= 0) {
             showError(tonnageInput, 'Please enter a valid quantity');
             isValid = false;
+        } else if (selectedProduce && tonnage > selectedProduce.available) {
+            showError(tonnageInput, `Insufficient stock. Only ${selectedProduce.available} kg available`);
+            isValid = false;
         }
 
         // Validate buyer name
@@ -175,18 +231,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        // Validate date
-        if (!saleDateInput.value) {
-            showError(saleDateInput, 'Please select sale date');
-            isValid = false;
-        }
-
-        // Validate time
-        if (!saleTimeInput.value) {
-            showError(saleTimeInput, 'Please select sale time');
-            isValid = false;
-        }
-
         // Validate payment method
         if (!paymentMethodInput.value) {
             showError(paymentMethodInput, 'Please select payment method');
@@ -199,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             submitBtn.disabled = true;
             submitBtn.innerHTML = `
-                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
                     <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
                     <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
                 </svg>
@@ -208,51 +252,51 @@ document.addEventListener('DOMContentLoaded', function() {
 
             try {
                 const formData = {
-                    produceId: produceNameInput.value,
-                    tonnage: parseFloat(tonnageInput.value),
-                    pricePerKg: parseFloat(pricePerKgInput.value),
-                    totalAmount: parseFloat(totalAmountInput.value),
-                    buyerName: buyerNameInput.value.trim(),
-                    buyerContact: buyerContactInput.value.trim(),
+                    produce: produceNameInput.value,
+                    quantity: parseFloat(tonnageInput.value),
+                    buyer: {
+                        name: buyerNameInput.value.trim(),
+                        contact: buyerContactInput.value.trim()
+                    },
+                    saleType: 'cash',
+                    paymentMethod: paymentMethodInput.value,
                     saleDate: saleDateInput.value,
                     saleTime: saleTimeInput.value,
-                    salesAgent: salesAgentInput.value,
-                    paymentMethod: paymentMethodInput.value,
-                    notes: notesInput.value.trim(),
-                    saleType: 'cash'
+                    notes: notesInput.value.trim()
                 };
 
-                console.log('Sale Data:', formData);
+                console.log('🔄 Recording sale:', formData);
 
-                // API call will be added here
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                const response = await fetch('/api/sales', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                console.log('📥 Sale response:', data);
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to record sale');
+                }
 
                 showNotification('Sale recorded successfully!', 'success');
                 
                 setTimeout(() => {
-                    window.location.href = 'sales-view.html';
+                    window.location.href = '/html/sales-view.html';
                 }, 1500);
 
             } catch (error) {
-                showNotification('Failed to record sale. Please try again.', 'error');
+                console.error('❌ Sale error:', error);
+                showNotification(error.message || 'Failed to record sale. Please try again.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
         } else {
             showNotification('Please fill in all required fields correctly', 'error');
-        }
-    });
-
-    // Real-time validation
-    buyerNameInput?.addEventListener('input', function() {
-        if (this.value.trim().length >= 2) {
-            clearError(this);
-        }
-    });
-
-    tonnageInput?.addEventListener('input', function() {
-        if (parseFloat(this.value) > 0) {
-            clearError(this);
         }
     });
 });

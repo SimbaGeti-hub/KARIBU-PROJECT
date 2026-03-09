@@ -3,6 +3,22 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Check authentication and role
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    // STRICT ROLE CHECK - Only allow director and manager
+    if (user.role !== 'manager' && user.role !== 'director') {
+        alert('Access denied. Manager or Director access required.');
+        RBAC.redirectToDashboard(user.role);
+        return;
+    }
+
     const statsGrid = document.getElementById('statsGrid');
     const stockAlerts = document.getElementById('stockAlerts');
     const recentTransactions = document.getElementById('recentTransactions');
@@ -13,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -30,19 +45,42 @@ document.addEventListener('DOMContentLoaded', function() {
         document.body.appendChild(notification);
         
         setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
+            notification.remove();
         }, 3000);
+    };
+
+    // API request helper
+    const apiRequest = async (endpoint) => {
+        try {
+            const response = await fetch(`/api${endpoint}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.status === 401) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+                return null;
+            }
+
+            const data = await response.json();
+            return data;
+        } catch (error) {
+            console.error('API Error:', error);
+            return null;
+        }
     };
 
     // Load dashboard data
     const loadDashboardData = async () => {
         try {
-            // Show loading state
             if (statsGrid) {
                 statsGrid.innerHTML = `
                     <div style="grid-column: 1 / -1; text-align: center; padding: 2rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
+                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation: spin 1s linear infinite;">
                             <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
                             <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
                         </svg>
@@ -51,35 +89,79 @@ document.addEventListener('DOMContentLoaded', function() {
                 `;
             }
 
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
+            // Add spinner animation
+            if (!document.querySelector('#spinner-style')) {
+                const style = document.createElement('style');
+                style.id = 'spinner-style';
+                style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+                document.head.appendChild(style);
+            }
 
-            // Mock user data
-            const userData = {
-                name: 'Manager',
-                branch: 'Branch 1 - Kampala',
-                role: 'Manager'
-            };
+            // Fetch all data in parallel
+            const [salesData, inventoryData, creditData] = await Promise.all([
+                apiRequest('/sales/stats'),
+                apiRequest('/inventory/stats'),
+                apiRequest('/credit/stats')
+            ]);
 
-            // Mock dashboard stats
+            console.log('Dashboard Data:', { salesData, inventoryData, creditData });
+
+            // Update user info
+            updateUserInfo(user);
+
+            // Calculate dashboard stats
             const dashboardStats = {
-                totalSales: { value: 'UGX 0', label: 'Total Sales Today', trend: '0 transactions', icon: 'dollar' },
-                totalStock: { value: '0 kg', label: 'Total Stock', trend: '0 produce types', icon: 'box' },
-                lowStock: { value: '0', label: 'Low Stock Alerts', trend: 'Require attention', icon: 'alert' },
-                pendingCredit: { value: 'UGX 0', label: 'Pending Credit', trend: '0 pending payments', icon: 'credit' }
+                totalSales: {
+                    value: salesData?.data?.overall?.totalRevenue 
+                        ? `UGX ${salesData.data.overall.totalRevenue.toLocaleString()}` 
+                        : 'UGX 0',
+                    label: 'Total Sales Today',
+                    trend: salesData?.data?.overall?.totalSales 
+                        ? `${salesData.data.overall.totalSales} transactions` 
+                        : '0 transactions',
+                    icon: 'dollar'
+                },
+                totalStock: {
+                    value: inventoryData?.data?.overall?.totalQuantity 
+                        ? `${inventoryData.data.overall.totalQuantity.toLocaleString()} kg` 
+                        : '0 kg',
+                    label: 'Total Stock',
+                    trend: inventoryData?.data?.overall?.totalItems 
+                        ? `${inventoryData.data.overall.totalItems} items` 
+                        : '0 items',
+                    icon: 'box'
+                },
+                lowStock: {
+                    value: inventoryData?.data?.byStatus?.find(s => s._id === 'low-stock')?.count || '0',
+                    label: 'Low Stock Alerts',
+                    trend: 'Require attention',
+                    icon: 'alert'
+                },
+                pendingCredit: {
+                    value: creditData?.data?.overall?.totalBalance 
+                        ? `UGX ${creditData.data.overall.totalBalance.toLocaleString()}` 
+                        : 'UGX 0',
+                    label: 'Pending Credit',
+                    trend: creditData?.data?.overall?.totalCredits 
+                        ? `${creditData.data.overall.totalCredits} pending payments` 
+                        : '0 pending payments',
+                    icon: 'credit'
+                }
             };
 
-            // Mock stock alerts
-            const alerts = [];
-
-            // Mock recent transactions
-            const transactions = [];
-
-            updateUserInfo(userData);
+            // Render stats
             renderStats(dashboardStats);
-            renderStockAlerts(alerts);
-            renderRecentTransactions(transactions);
-            updateNotificationCount(alerts.length);
+
+            // Load stock alerts
+            const lowStockData = await apiRequest('/inventory/low-stock');
+            renderStockAlerts(lowStockData?.data || []);
+
+            // Load recent transactions
+            const recentSalesData = await apiRequest('/sales?limit=5');
+            renderRecentTransactions(recentSalesData?.data || []);
+
+            // Update notification count
+            updateNotificationCount(lowStockData?.data?.length || 0);
 
         } catch (error) {
             console.error('Error loading dashboard:', error);
@@ -88,10 +170,10 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     // Update user info
-    const updateUserInfo = (data) => {
-        if (userName) userName.textContent = data.name;
-        if (userBranch) userBranch.textContent = data.branch;
-        if (welcomeUserName) welcomeUserName.textContent = data.name;
+    const updateUserInfo = (userData) => {
+        if (userName) userName.textContent = `${userData.firstName} ${userData.lastName}`;
+        if (userBranch) userBranch.textContent = userData.branch?.name || 'All Branches';
+        if (welcomeUserName) welcomeUserName.textContent = userData.firstName;
     };
 
     // Render stats cards
@@ -145,21 +227,24 @@ document.addEventListener('DOMContentLoaded', function() {
                 </div>
             `;
         } else {
-            stockAlerts.innerHTML = alerts.map(alert => `
-                <div class="alert-item ${alert.type}">
-                    <div class="alert-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                            <line x1="12" y1="9" x2="12" y2="13"></line>
-                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                        </svg>
+            stockAlerts.innerHTML = alerts.slice(0, 5).map(item => {
+                const alertType = item.status === 'critical' ? 'danger' : 'warning';
+                return `
+                    <div class="alert-item ${alertType}">
+                        <div class="alert-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </div>
+                        <div class="alert-content">
+                            <h4>${item.status === 'critical' ? 'Critical Stock Level' : 'Low Stock Alert'}</h4>
+                            <p>${item.produceName} - ${item.availableQuantity} kg remaining</p>
+                        </div>
                     </div>
-                    <div class="alert-content">
-                        <h4>${alert.title}</h4>
-                        <p>${alert.message}</p>
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
     };
 
@@ -183,10 +268,10 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             recentTransactions.innerHTML = transactions.map(transaction => `
                 <tr>
-                    <td class="transaction-id">${transaction.id}</td>
-                    <td><span class="badge-type ${transaction.type}">${transaction.type}</span></td>
-                    <td>UGX ${transaction.amount.toLocaleString()}</td>
-                    <td>${transaction.date}</td>
+                    <td class="transaction-id">${transaction.saleId}</td>
+                    <td><span class="badge-type ${transaction.saleType}">${transaction.saleType === 'cash' ? 'Cash' : 'Credit'}</span></td>
+                    <td>UGX ${transaction.totalAmount.toLocaleString()}</td>
+                    <td>${new Date(transaction.saleDate).toLocaleDateString()}</td>
                 </tr>
             `).join('');
         }
@@ -196,8 +281,22 @@ document.addEventListener('DOMContentLoaded', function() {
     const updateNotificationCount = (count) => {
         if (notificationCount) {
             notificationCount.textContent = count;
+            notificationCount.style.display = count > 0 ? 'flex' : 'none';
         }
     };
+
+    // Logout functionality
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
+    });
 
     // Initial load
     loadDashboardData();

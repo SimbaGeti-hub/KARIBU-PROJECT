@@ -1,361 +1,274 @@
 // ====================================
-// SALES VIEW - ALL SALES
+// SALES VIEW
 // ====================================
+document.addEventListener('DOMContentLoaded', function () {
+    const token = localStorage.getItem('token');
+    const user  = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!token || !user) { window.location.href = '/html/login.html'; return; }
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Filter inputs
-    const filterSaleType = document.getElementById('filterSaleType');
-    const filterProduceType = document.getElementById('filterProduceType');
-    const filterBranch = document.getElementById('filterBranch');
-    const filterDateFrom = document.getElementById('filterDateFrom');
-    const filterDateTo = document.getElementById('filterDateTo');
-    const applyFiltersBtn = document.getElementById('applyFilters');
-    const clearFiltersBtn = document.getElementById('clearFilters');
-    const searchSales = document.getElementById('searchSales');
-    const exportSales = document.getElementById('exportSales');
+    const canManage = user.role === 'manager' || user.role === 'director';
 
-    // Summary stats
-    const totalRevenue = document.getElementById('totalRevenue');
-    const totalSalesCount = document.getElementById('totalSalesCount');
-    const cashSalesRevenue = document.getElementById('cashSalesRevenue');
-    const cashSalesCount = document.getElementById('cashSalesCount');
-    const creditSalesRevenue = document.getElementById('creditSalesRevenue');
-    const creditSalesCount = document.getElementById('creditSalesCount');
-    const averageSaleValue = document.getElementById('averageSaleValue');
-
-    // Pagination elements
-    const prevPageBtn = document.getElementById('prevPage');
-    const nextPageBtn = document.getElementById('nextPage');
-    const paginationNumbers = document.getElementById('paginationNumbers');
-    const showingFrom = document.getElementById('showingFrom');
-    const showingTo = document.getElementById('showingTo');
-    const totalSales = document.getElementById('totalSales');
-
-    let currentPage = 1;
-    let itemsPerPage = 10;
-    let totalItems = 0;
-    let allSales = [];
-    let filteredSales = [];
-
-    const showNotification = (message, type = 'success') => {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 1rem 1.5rem;
-            background: ${type === 'success' ? '#10b981' : '#ef4444'};
-            color: white;
-            border-radius: 0.5rem;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            z-index: 9999;
-            animation: slideIn 0.3s ease;
-        `;
-        notification.textContent = message;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
-    };
-
-    // Load sales data
-    const loadSales = async (filters = {}) => {
-        const tableBody = document.getElementById('salesTableBody');
-        if (!tableBody) return;
-
-        try {
-            // Show loading state
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="15" style="text-align: center; padding: 2rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
-                            <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
-                            <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
-                        </svg>
-                        <p style="margin-top: 1rem; color: #6b7280;">Loading sales data...</p>
-                    </td>
-                </tr>
-            `;
-
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
-
-            // Mock data for demonstration
-            allSales = [];
-            filteredSales = applyFilters(allSales, filters);
-            totalItems = filteredSales.length;
-
-            if (filteredSales.length === 0) {
-                tableBody.innerHTML = `
-                    <tr class="no-data-row">
-                        <td colspan="15" style="text-align: center; padding: 3rem;">
-                            <div class="no-data-message">
-                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                    <circle cx="9" cy="21" r="1"></circle>
-                                    <circle cx="20" cy="21" r="1"></circle>
-                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-                                </svg>
-                                <h3 style="margin-bottom: 0.5rem; color: #6b7280;">No Sales Found</h3>
-                                <p style="color: #9ca3af; margin-bottom: 1.5rem;">Start by recording your first sale</p>
-                                <button class="btn btn-primary" onclick="window.location.href='record-sale.html'">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <line x1="12" y1="5" x2="12" y2="19"></line>
-                                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                                    </svg>
-                                    Record Sale
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            } else {
-                renderSalesTable(filteredSales);
-            }
-
-            updateSummaryStats(filteredSales);
-            updatePagination();
-
-        } catch (error) {
-            console.error('Error loading sales:', error);
-            showNotification('Failed to load sales data', 'error');
-            tableBody.innerHTML = `
-                <tr>
-                    <td colspan="15" style="text-align: center; padding: 2rem; color: #ef4444;">
-                        Error loading sales data. Please try again.
-                    </td>
-                </tr>
-            `;
-        }
-    };
-
-    // Apply filters to sales
-    const applyFilters = (sales, filters) => {
-        return sales.filter(sale => {
-            if (filters.saleType && sale.saleType !== filters.saleType) return false;
-            if (filters.produceType && sale.produceType !== filters.produceType) return false;
-            if (filters.branch && sale.branch !== filters.branch) return false;
-            if (filters.dateFrom && new Date(sale.saleDate) < new Date(filters.dateFrom)) return false;
-            if (filters.dateTo && new Date(sale.saleDate) > new Date(filters.dateTo)) return false;
-            if (filters.search) {
-                const searchTerm = filters.search.toLowerCase();
-                return sale.saleId.toLowerCase().includes(searchTerm) ||
-                       sale.buyerName.toLowerCase().includes(searchTerm) ||
-                       sale.produceName.toLowerCase().includes(searchTerm);
-            }
-            return true;
-        });
-    };
-
-    // Render sales table
-    const renderSalesTable = (sales) => {
-        const tableBody = document.getElementById('salesTableBody');
-        const start = (currentPage - 1) * itemsPerPage;
-        const end = start + itemsPerPage;
-        const pageSales = sales.slice(start, end);
-
-        tableBody.innerHTML = pageSales.map(sale => `
-            <tr>
-                <td class="transaction-id">${sale.saleId}</td>
-                <td>${sale.saleDate}</td>
-                <td>${sale.saleTime}</td>
-                <td>${sale.produceName}</td>
-                <td>${sale.produceType}</td>
-                <td>${sale.quantity.toLocaleString()}</td>
-                <td>UGX ${sale.unitPrice.toLocaleString()}</td>
-                <td>UGX ${sale.totalAmount.toLocaleString()}</td>
-                <td>${sale.buyerName}</td>
-                <td>${sale.buyerContact || '-'}</td>
-                <td><span class="badge-type ${sale.saleType}">${sale.saleType === 'cash' ? 'Cash' : 'Credit'}</span></td>
-                <td>${sale.salesAgent}</td>
-                <td><span class="branch-badge branch-${sale.branch}">${sale.branchName}</span></td>
-                <td><span class="status-badge ${sale.status}">${sale.status}</span></td>
-                <td>
-                    <button class="btn-action" onclick="viewSaleDetails('${sale.saleId}')" title="View Details">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                            <circle cx="12" cy="12" r="3"></circle>
-                        </svg>
-                    </button>
-                </td>
-            </tr>
-        `).join('');
-    };
-
-    // Update summary statistics
-    const updateSummaryStats = (sales) => {
-        const cashSales = sales.filter(s => s.saleType === 'cash');
-        const creditSales = sales.filter(s => s.saleType === 'credit');
-        
-        const totalRev = sales.reduce((sum, sale) => sum + sale.totalAmount, 0);
-        const cashRev = cashSales.reduce((sum, sale) => sum + sale.totalAmount, 0);
-        const creditRev = creditSales.reduce((sum, sale) => sum + sale.totalAmount, 0);
-        const avgSale = sales.length > 0 ? totalRev / sales.length : 0;
-
-        totalRevenue.textContent = `UGX ${totalRev.toLocaleString()}`;
-        totalSalesCount.textContent = `${sales.length} transactions`;
-        cashSalesRevenue.textContent = `UGX ${cashRev.toLocaleString()}`;
-        cashSalesCount.textContent = `${cashSales.length} transactions`;
-        creditSalesRevenue.textContent = `UGX ${creditRev.toLocaleString()}`;
-        creditSalesCount.textContent = `${creditSales.length} transactions`;
-        averageSaleValue.textContent = `UGX ${Math.round(avgSale).toLocaleString()}`;
-    };
-
-    // Update pagination
-    const updatePagination = () => {
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-        
-        const start = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
-        const end = Math.min(currentPage * itemsPerPage, totalItems);
-        
-        showingFrom.textContent = start;
-        showingTo.textContent = end;
-        totalSales.textContent = totalItems;
-
-        prevPageBtn.disabled = currentPage === 1;
-        nextPageBtn.disabled = currentPage === totalPages || totalPages === 0;
-
-        renderPageNumbers(totalPages);
-    };
-
-    // Render page numbers
-    const renderPageNumbers = (totalPages) => {
-        paginationNumbers.innerHTML = '';
-        
-        if (totalPages <= 7) {
-            for (let i = 1; i <= totalPages; i++) {
-                paginationNumbers.appendChild(createPageButton(i));
-            }
-        } else {
-            paginationNumbers.appendChild(createPageButton(1));
-            
-            if (currentPage > 3) {
-                const ellipsis = document.createElement('span');
-                ellipsis.textContent = '...';
-                ellipsis.style.padding = '0 0.5rem';
-                paginationNumbers.appendChild(ellipsis);
-            }
-            
-            const start = Math.max(2, currentPage - 1);
-            const end = Math.min(totalPages - 1, currentPage + 1);
-            
-            for (let i = start; i <= end; i++) {
-                paginationNumbers.appendChild(createPageButton(i));
-            }
-            
-            if (currentPage < totalPages - 2) {
-                const ellipsis = document.createElement('span');
-                ellipsis.textContent = '...';
-                ellipsis.style.padding = '0 0.5rem';
-                paginationNumbers.appendChild(ellipsis);
-            }
-            
-            paginationNumbers.appendChild(createPageButton(totalPages));
-        }
-    };
-
-    // Create page button
-    const createPageButton = (page) => {
-        const button = document.createElement('button');
-        button.className = `page-number ${page === currentPage ? 'active' : ''}`;
-        button.textContent = page;
-        button.addEventListener('click', () => {
-            currentPage = page;
-            renderSalesTable(filteredSales);
-            updatePagination();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-        return button;
-    };
-
-    // Event listeners
-    applyFiltersBtn?.addEventListener('click', () => {
-        const filters = {
-            saleType: filterSaleType.value,
-            produceType: filterProduceType.value,
-            branch: filterBranch.value,
-            dateFrom: filterDateFrom.value,
-            dateTo: filterDateTo.value
-        };
-        
-        currentPage = 1;
-        loadSales(filters);
-        showNotification('Filters applied successfully', 'success');
-    });
-
-    clearFiltersBtn?.addEventListener('click', () => {
-        filterSaleType.value = '';
-        filterProduceType.value = '';
-        filterBranch.value = '';
-        filterDateFrom.value = '';
-        filterDateTo.value = '';
-        searchSales.value = '';
-        
-        currentPage = 1;
-        loadSales();
-        showNotification('Filters cleared', 'success');
-    });
-
-    searchSales?.addEventListener('input', debounce(() => {
-        const filters = {
-            search: searchSales.value.trim()
-        };
-        currentPage = 1;
-        loadSales(filters);
-    }, 500));
-
-    prevPageBtn?.addEventListener('click', () => {
-        if (currentPage > 1) {
-            currentPage--;
-            renderSalesTable(filteredSales);
-            updatePagination();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    });
-
-    nextPageBtn?.addEventListener('click', () => {
-        const totalPages = Math.ceil(totalItems / itemsPerPage);
-        if (currentPage < totalPages) {
-            currentPage++;
-            renderSalesTable(filteredSales);
-            updatePagination();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    });
-
-    exportSales?.addEventListener('click', () => {
-        // Export functionality
-        if (filteredSales.length === 0) {
-            showNotification('No sales data to export', 'error');
-            return;
-        }
-        
-        showNotification('Exporting sales data...', 'success');
-        // Export logic will be implemented with backend
-        console.log('Exporting sales:', filteredSales);
-    });
-
-    // Debounce function
-    function debounce(func, wait) {
-        let timeout;
-        return function executedFunction(...args) {
-            const later = () => {
-                clearTimeout(timeout);
-                func(...args);
-            };
-            clearTimeout(timeout);
-            timeout = setTimeout(later, wait);
-        };
+    // Show actions column header for managers/directors
+    if (canManage) {
+        const ah = document.getElementById('actionsHeader');
+        if (ah) ah.style.display = '';
     }
 
-    // Initial load
-    loadSales();
-});
+    // DOM refs
+    const salesTableBody    = document.getElementById('salesTableBody');
+    const produceTypeFilter = document.getElementById('produceTypeFilter');
+    const branchFilter      = document.getElementById('branchFilter');
+    const dateFromInput     = document.getElementById('dateFrom');
+    const dateToInput       = document.getElementById('dateTo');
+    const searchInput       = document.getElementById('searchInput');
+    const applyFiltersBtn   = document.getElementById('applyFilters');
+    const clearFiltersBtn   = document.getElementById('clearFilters');
+    const exportBtn         = document.getElementById('exportBtn');
+    const prevPageBtn       = document.getElementById('prevPage');
+    const nextPageBtn       = document.getElementById('nextPage');
+    const pageInfo          = document.getElementById('pageInfo');
 
-// View sale details function (global scope)
-function viewSaleDetails(saleId) {
-    console.log('View sale details for:', saleId);
-    // This will be implemented with modal or detail page
-}
+    const totalRevenueStat = document.getElementById('totalRevenue');
+    const cashSalesStat    = document.getElementById('cashSales');
+    const creditSalesStat  = document.getElementById('creditSales');
+    const avgSaleStat      = document.getElementById('avgSale');
+
+    let currentPage  = 1;
+    const PER_PAGE   = 15;
+    let allSales     = [];
+    let filteredSales= [];
+    let activeTab    = 'all';
+
+    // ── Notification ─────────────────────────────────────────
+    const notify = (msg, type = 'success') => {
+        const n = document.createElement('div');
+        n.style.cssText = `position:fixed;top:20px;right:20px;padding:0.9rem 1.4rem;
+            background:${type === 'success' ? '#10b981' : '#ef4444'};
+            color:white;border-radius:0.5rem;font-size:0.875rem;font-weight:500;
+            box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:9999;`;
+        n.textContent = msg;
+        document.body.appendChild(n);
+        setTimeout(() => n.remove(), 3500);
+    };
+
+    const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+    // ── Badge helpers ────────────────────────────────────────
+    const typeBadge = (sale) => {
+        if (sale.saleType === 'cash') {
+            return `<span class="badge" style="background:#10b98118;color:#059669;">Cash</span>`;
+        }
+        // Credit — show payment status
+        const cs = sale.creditStatus || 'pending';
+        const map = { completed:'#10b981', partial:'#3b82f6', pending:'#f59e0b', overdue:'#ef4444' };
+        const c   = map[cs] || '#6b7280';
+        const bal = sale.creditBalance != null ? ` · UGX ${Number(sale.creditBalance).toLocaleString()} left` : '';
+        return `<span class="badge" style="background:${c}18;color:${c};">Credit</span>
+                <span style="font-size:0.7rem;color:${c};font-weight:600;display:block;margin-top:2px;text-transform:capitalize;">${cs}${bal}</span>`;
+    };
+
+    const agentName = (sale) => {
+        if (!sale.salesAgent) return '—';
+        const a = sale.salesAgent;
+        return `${a.firstName || ''} ${a.lastName || ''}`.trim() || a.employeeId || '—';
+    };
+
+    // ── Load sales ───────────────────────────────────────────
+    const loadSales = async () => {
+        salesTableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2.5rem;color:#9ca3af;">Loading sales…</td></tr>`;
+
+        const params = new URLSearchParams();
+        if (activeTab !== 'all')          params.append('saleType', activeTab);
+        if (produceTypeFilter?.value)     params.append('produceType', produceTypeFilter.value);
+        if (branchFilter?.value && user.role === 'director') params.append('branch', branchFilter.value);
+        if (dateFromInput?.value)         params.append('dateFrom', dateFromInput.value);
+        if (dateToInput?.value)           params.append('dateTo', dateToInput.value);
+        if (searchInput?.value)           params.append('search', searchInput.value);
+        params.append('limit', '200');   // fetch all, paginate client-side
+
+        try {
+            const res  = await fetch(`/api/sales?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Failed to load sales');
+
+            allSales      = data.data || [];
+            filteredSales = [...allSales];
+            currentPage   = 1;
+
+            loadStats();
+            render();
+        } catch (err) {
+            notify(err.message, 'error');
+            salesTableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:#ef4444;">${err.message}
+                <br><button onclick="location.reload()" style="margin-top:0.5rem;padding:0.4rem 1rem;background:#10b981;color:white;border:none;border-radius:0.375rem;cursor:pointer;">Retry</button></td></tr>`;
+        }
+    };
+
+    // ── Stats ────────────────────────────────────────────────
+    const loadStats = async () => {
+        try {
+            const res  = await fetch('/api/sales/stats', { headers: { Authorization: `Bearer ${token}` } });
+            const data = await res.json();
+            if (!data.success) return;
+            const o  = data.data.overall || {};
+            const by = data.data.bySaleType || [];
+            const cash   = by.find(s => s._id === 'cash');
+            const credit = by.find(s => s._id === 'credit');
+            if (totalRevenueStat) totalRevenueStat.textContent = `UGX ${(o.totalRevenue   || 0).toLocaleString()}`;
+            if (cashSalesStat)    cashSalesStat.textContent    = `UGX ${(cash?.revenue    || 0).toLocaleString()}`;
+            if (creditSalesStat)  creditSalesStat.textContent  = `UGX ${(credit?.revenue  || 0).toLocaleString()}`;
+            if (avgSaleStat)      avgSaleStat.textContent      = `UGX ${Math.round(o.avgSaleValue || 0).toLocaleString()}`;
+        } catch {}
+    };
+
+    // ── Render ───────────────────────────────────────────────
+    const render = () => {
+        if (filteredSales.length === 0) {
+            salesTableBody.innerHTML = `
+                <tr><td colspan="11" style="text-align:center;padding:3rem;">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="1.5" style="margin:0 auto 1rem;display:block;">
+                        <circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <p style="color:#6b7280;font-weight:500;">No sales found</p>
+                    <a href="/html/record-sale.html" style="display:inline-block;margin-top:1rem;padding:0.5rem 1.25rem;background:#10b981;color:white;text-decoration:none;border-radius:0.375rem;font-size:0.875rem;font-weight:600;">Record a Sale</a>
+                </td></tr>`;
+            if (pageInfo) pageInfo.textContent = 'No sales';
+            if (prevPageBtn) prevPageBtn.disabled = true;
+            if (nextPageBtn) nextPageBtn.disabled = true;
+            return;
+        }
+
+        const start    = (currentPage - 1) * PER_PAGE;
+        const pageSales= filteredSales.slice(start, start + PER_PAGE);
+        const total    = filteredSales.length;
+        const pages    = Math.ceil(total / PER_PAGE);
+
+        salesTableBody.innerHTML = pageSales.map(sale => {
+            const date    = new Date(sale.saleDate).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+            const buyer   = sale.buyer?.name || '—';
+            const actions = canManage ? `
+                <td>
+                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                        <button class="action-btn btn-edit" onclick="editSalePrompt('${sale._id}',${sale.quantity},'${(sale.buyer?.name||'').replace(/'/g,"\\'")}')">Edit</button>
+                        <button class="action-btn btn-delete" onclick="confirmDeleteSale('${sale._id}','${sale.saleId}')">Delete</button>
+                    </div>
+                </td>` : '';
+
+            return `
+                <tr>
+                    <td style="font-family:monospace;font-size:0.78rem;color:#6b7280;">${sale.saleId}</td>
+                    <td><strong style="color:#111827;">${sale.produceName}</strong><br><span style="font-size:0.75rem;color:#9ca3af;">${sale.produceType}</span></td>
+                    <td>${sale.quantity.toLocaleString()}</td>
+                    <td>UGX ${sale.pricePerKg.toLocaleString()}</td>
+                    <td><strong>UGX ${sale.totalAmount.toLocaleString()}</strong></td>
+                    <td style="font-size:0.85rem;">${buyer}</td>
+                    <td>${typeBadge(sale)}</td>
+                    <td style="font-size:0.8rem;">${sale.paymentMethod || '—'}</td>
+                    <td style="font-size:0.8rem;color:#374151;">${agentName(sale)}</td>
+                    <td style="font-size:0.8rem;white-space:nowrap;">${date}</td>
+                    ${actions}
+                </tr>`;
+        }).join('');
+
+        if (pageInfo) pageInfo.textContent = `Showing ${start + 1}–${Math.min(start + PER_PAGE, total)} of ${total} sales`;
+        if (prevPageBtn) prevPageBtn.disabled = currentPage === 1;
+        if (nextPageBtn) nextPageBtn.disabled = currentPage >= pages;
+    };
+
+    // ── Tabs ─────────────────────────────────────────────────
+    document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeTab   = tab.dataset.tab;
+            currentPage = 1;
+            loadSales();
+        });
+    });
+
+    // ── Filters ──────────────────────────────────────────────
+    searchInput?.addEventListener('input', debounce(() => {
+        const term = searchInput.value.toLowerCase();
+        filteredSales = allSales.filter(s =>
+            s.saleId?.toLowerCase().includes(term) ||
+            s.produceName?.toLowerCase().includes(term) ||
+            s.buyer?.name?.toLowerCase().includes(term)
+        );
+        currentPage = 1;
+        render();
+    }, 300));
+
+    applyFiltersBtn?.addEventListener('click', () => { currentPage = 1; loadSales(); });
+    clearFiltersBtn?.addEventListener('click', () => {
+        if (produceTypeFilter) produceTypeFilter.value = '';
+        if (branchFilter)      branchFilter.value      = '';
+        if (dateFromInput)     dateFromInput.value      = '';
+        if (dateToInput)       dateToInput.value        = '';
+        if (searchInput)       searchInput.value        = '';
+        activeTab = 'all';
+        document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+        currentPage = 1;
+        loadSales();
+    });
+
+    prevPageBtn?.addEventListener('click', () => { if (currentPage > 1) { currentPage--; render(); window.scrollTo(0,0); } });
+    nextPageBtn?.addEventListener('click', () => { if (currentPage < Math.ceil(filteredSales.length / PER_PAGE)) { currentPage++; render(); window.scrollTo(0,0); } });
+
+    // ── Export CSV ───────────────────────────────────────────
+    exportBtn?.addEventListener('click', () => {
+        if (!filteredSales.length) { notify('No sales to export', 'error'); return; }
+        const headers = ['Sale ID','Product','Type','Qty(kg)','Price/kg','Total','Buyer','Sale Type','Credit Status','Agent','Date'];
+        const rows = filteredSales.map(s => [
+            s.saleId, s.produceName, s.produceType, s.quantity, s.pricePerKg, s.totalAmount,
+            s.buyer?.name || '', s.saleType, s.creditStatus || '', agentName(s),
+            new Date(s.saleDate).toLocaleDateString()
+        ]);
+        const csv  = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url  = URL.createObjectURL(blob);
+        const a    = document.createElement('a'); a.href = url; a.download = `sales-${Date.now()}.csv`; a.click();
+        URL.revokeObjectURL(url);
+        notify('Sales exported successfully');
+    });
+
+    // ── Logout ────────────────────────────────────────────────
+    document.querySelectorAll('.logout').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            if (confirm('Log out?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
+        });
+    });
+
+    loadSales();
+
+    // ── Global actions ────────────────────────────────────────
+    window.editSalePrompt = async (id, currentQty, buyerName) => {
+        const newQty = prompt(`Edit sale quantity\nBuyer: ${buyerName}\nCurrent: ${currentQty} kg\n\nNew quantity (kg):`, currentQty);
+        if (newQty === null) return;
+        const qty = parseFloat(newQty);
+        if (isNaN(qty) || qty <= 0) { notify('Enter a valid quantity', 'error'); return; }
+        try {
+            const res  = await fetch(`/api/sales/${id}`, { method:'PUT', headers:{ Authorization:`Bearer ${token}`, 'Content-Type':'application/json' }, body: JSON.stringify({ quantity: qty }) });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Update failed');
+            notify('Sale updated');
+            loadSales();
+        } catch (e) { notify(e.message, 'error'); }
+    };
+
+    window.confirmDeleteSale = async (id, saleId) => {
+        if (!confirm(`Permanently delete sale ${saleId}?\n\nStock will be restored. This cannot be undone.`)) return;
+        try {
+            const res  = await fetch(`/api/sales/${id}/permanent`, { method:'DELETE', headers:{ Authorization:`Bearer ${token}` } });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'Delete failed');
+            notify('Sale deleted and stock restored');
+            loadSales();
+        } catch (e) { notify(e.message, 'error'); }
+    };
+});

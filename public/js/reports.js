@@ -3,14 +3,33 @@
 // ====================================
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Date range selector
+    // Check authentication
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+    if (!token || !user) {
+        window.location.href = '/html/login.html';
+        return;
+    }
+
+    // STRICT ROLE CHECK - Only allow manager and director
+    if (!RBAC.canPerformAction('view-reports')) {
+        alert('Access denied. Only Managers and Directors can view reports.');
+        RBAC.redirectToDashboard(user.role);
+        return;
+    }
+
     const dateRangeSelect = document.getElementById('dateRangeSelect');
-    const transactionFilter = document.getElementById('transactionFilter');
-    const exportReport = document.getElementById('exportReport');
+    const customDateRange = document.getElementById('customDateRange');
+    const dateFromInput = document.getElementById('dateFrom');
+    const dateToInput = document.getElementById('dateTo');
+    const transactionTypeFilter = document.getElementById('transactionTypeFilter');
+    const generateReportBtn = document.getElementById('generateReport');
+    const exportPdfBtn = document.getElementById('exportPdf');
+    const recentTransactionsTable = document.getElementById('recentTransactionsTable');
 
     const showNotification = (message, type = 'success') => {
         const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;
             top: 20px;
@@ -21,119 +40,159 @@ document.addEventListener('DOMContentLoaded', function() {
             border-radius: 0.5rem;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
             z-index: 9999;
-            animation: slideIn 0.3s ease;
         `;
         notification.textContent = message;
         document.body.appendChild(notification);
         
-        setTimeout(() => {
-            notification.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
+        setTimeout(() => notification.remove(), 3000);
     };
 
-    // Load report data
-    const loadReportData = async (dateRange = 'month', transactionType = 'all') => {
-        const transactionsBody = document.getElementById('transactionsBody');
-        if (!transactionsBody) return;
+    // Show/hide custom date range
+    dateRangeSelect?.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            customDateRange.style.display = 'flex';
+        } else {
+            customDateRange.style.display = 'none';
+        }
+    });
 
+    // Load recent transactions
+    const loadRecentTransactions = async () => {
         try {
-            // Show loading state
-            transactionsBody.innerHTML = `
-                <tr>
-                    <td colspan="8" style="text-align: center; padding: 2rem;">
-                        <svg class="spinner" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto; animation: spin 1s linear infinite;">
-                            <circle cx="12" cy="12" r="10" opacity="0.25"></circle>
-                            <path d="M12 2a10 10 0 0 1 10 10" opacity="0.75"></path>
-                        </svg>
-                        <p style="margin-top: 1rem; color: #6b7280;">Loading report data...</p>
-                    </td>
-                </tr>
-            `;
+            const response = await fetch('/api/sales?limit=10', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
 
-            // This will be replaced with actual API call
-            await new Promise(resolve => setTimeout(resolve, 800));
+            const data = await response.json();
+            console.log('Recent transactions:', data);
 
-            // Mock data
-            const transactions = [];
-
-            if (transactions.length === 0) {
-                transactionsBody.innerHTML = `
-                    <tr class="empty-state-row">
-                        <td colspan="8" style="text-align: center; padding: 2rem;">
-                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                            </svg>
-                            <p style="color: #9ca3af;">No transaction data for selected period</p>
-                        </td>
-                    </tr>
-                `;
-            } else {
-                renderTransactionsTable(transactions);
+            if (data.success && data.data) {
+                renderTransactions(data.data);
             }
-
         } catch (error) {
-            console.error('Error loading report data:', error);
-            showNotification('Failed to load report data', 'error');
+            console.error('Error loading transactions:', error);
         }
     };
 
-    // Render transactions table
-    const renderTransactionsTable = (transactions) => {
-        const transactionsBody = document.getElementById('transactionsBody');
-        
-        transactionsBody.innerHTML = transactions.map(transaction => `
-            <tr>
-                <td class="transaction-id">${transaction.id}</td>
-                <td><span class="badge-type ${transaction.type}">${transaction.type}</span></td>
-                <td>${transaction.date}</td>
-                <td>${transaction.produce}</td>
-                <td>${transaction.quantity.toLocaleString()}</td>
-                <td>UGX ${transaction.amount.toLocaleString()}</td>
-                <td><span class="branch-badge branch-${transaction.branch}">${transaction.branchName}</span></td>
-                <td><span class="status-badge ${transaction.status}">${transaction.status}</span></td>
-            </tr>
-        `).join('');
+    // Render transactions
+    const renderTransactions = (transactions) => {
+        if (!recentTransactionsTable) return;
+
+        if (transactions.length === 0) {
+            recentTransactionsTable.innerHTML = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 3rem;">
+                        <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 1rem; opacity: 0.3;">
+                            <circle cx="9" cy="21" r="1"></circle>
+                            <circle cx="20" cy="21" r="1"></circle>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                        </svg>
+                        <p style="color: #9ca3af;">No transactions found</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        recentTransactionsTable.innerHTML = transactions.map(transaction => {
+            const date = new Date(transaction.saleDate);
+            return `
+                <tr>
+                    <td>${date.toLocaleDateString()}</td>
+                    <td class="transaction-id">${transaction.saleId}</td>
+                    <td>${transaction.produceName}</td>
+                    <td>${transaction.produceType}</td>
+                    <td>${transaction.quantity.toLocaleString()} kg</td>
+                    <td>UGX ${transaction.totalAmount.toLocaleString()}</td>
+                    <td><span class="badge-type ${transaction.saleType}">${transaction.saleType}</span></td>
+                    <td>${transaction.buyer?.name || 'N/A'}</td>
+                </tr>
+            `;
+        }).join('');
     };
+
+    // Report category click handlers
+    document.querySelectorAll('.report-category').forEach(category => {
+        category.addEventListener('click', function() {
+            const reportType = this.getAttribute('data-report');
+            generateReport(reportType);
+        });
+    });
 
     // Generate report
-    const generateReport = (reportType) => {
+    const generateReport = async (reportType) => {
         showNotification(`Generating ${reportType} report...`, 'success');
-        console.log('Generating report:', reportType);
         
-        // This will be implemented with backend
-        setTimeout(() => {
-            showNotification(`${reportType} report generated successfully!`, 'success');
-        }, 1500);
+        try {
+            let endpoint = '';
+            
+            switch(reportType) {
+                case 'sales':
+                    endpoint = '/reports/sales';
+                    break;
+                case 'inventory':
+                    endpoint = '/reports/inventory';
+                    break;
+                case 'credit':
+                    endpoint = '/reports/credit';
+                    break;
+                case 'performance':
+                    endpoint = '/reports/performance';
+                    break;
+                default:
+                    showNotification('Unknown report type', 'error');
+                    return;
+            }
+
+            const response = await fetch(`/api${endpoint}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            const data = await response.json();
+            console.log(`${reportType} report:`, data);
+
+            if (data.success) {
+                showNotification(`${reportType} report generated successfully!`, 'success');
+                // Here you would display the report data in a modal or new section
+                console.log('Report data:', data.data);
+            } else {
+                throw new Error(data.error || 'Failed to generate report');
+            }
+
+        } catch (error) {
+            console.error('Error generating report:', error);
+            showNotification(error.message || 'Failed to generate report', 'error');
+        }
     };
 
-    // Event listeners
-    dateRangeSelect?.addEventListener('change', () => {
-        const dateRange = dateRangeSelect.value;
-        const transactionType = transactionFilter?.value || 'all';
-        loadReportData(dateRange, transactionType);
+    // Generate report button
+    generateReportBtn?.addEventListener('click', () => {
+        const transactionType = transactionTypeFilter.value;
+        showNotification('Custom report generation coming soon', 'success');
     });
 
-    transactionFilter?.addEventListener('change', () => {
-        const dateRange = dateRangeSelect?.value || 'month';
-        const transactionType = transactionFilter.value;
-        loadReportData(dateRange, transactionType);
+    // Export to PDF
+    exportPdfBtn?.addEventListener('click', () => {
+        showNotification('PDF export functionality coming soon', 'success');
     });
 
-    exportReport?.addEventListener('click', () => {
-        showNotification('Exporting report to PDF...', 'success');
-        console.log('Exporting report');
-    });
-
-    // Add click handlers to report category cards
-    document.querySelectorAll('.report-category-card').forEach((card, index) => {
-        const reportTypes = ['Sales Report', 'Inventory Report', 'Credit Report', 'Performance Report'];
-        card.addEventListener('click', () => {
-            generateReport(reportTypes[index]);
+    // Logout functionality
+    const logoutLinks = document.querySelectorAll('.logout, a[href*="login.html"]');
+    logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            if (link.classList.contains('logout') || confirm('Are you sure you want to logout?')) {
+                e.preventDefault();
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                window.location.href = '/html/login.html';
+            }
         });
     });
 
     // Initial load
-    loadReportData();
+    loadRecentTransactions();
 });

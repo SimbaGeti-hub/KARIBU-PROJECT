@@ -114,7 +114,6 @@ document.querySelectorAll('.password-toggle').forEach(toggle => {
         const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
         input.setAttribute('type', type);
         
-        // Toggle icon
         const icon = this.querySelector('svg');
         if (type === 'text') {
             icon.innerHTML = `
@@ -139,6 +138,39 @@ if (loginForm) {
     const branchSelect = loginForm.querySelector('#branch');
     const usernameInput = loginForm.querySelector('#username');
     const passwordInput = loginForm.querySelector('#password');
+
+    // Load branches on page load
+    const loadBranches = async () => {
+        try {
+            const response = await fetch('/api/branches');
+            const data = await response.json();
+            
+            if (data.success && data.data) {
+                branchSelect.innerHTML = '<option value="">Select branch</option>';
+                data.data.forEach(branch => {
+                    const option = document.createElement('option');
+                    option.value = branch._id;
+                    option.textContent = `${branch.name} (${branch.code})`;
+                    branchSelect.appendChild(option);
+                });
+            }
+        } catch (error) {
+            console.error('Error loading branches:', error);
+            showNotification('Failed to load branches', 'error');
+        }
+    };
+
+    // Load branches for non-director roles
+    roleSelect?.addEventListener('change', function() {
+        if (this.value === 'director') {
+            branchSelect.disabled = true;
+            branchSelect.required = false;
+        } else {
+            branchSelect.disabled = false;
+            branchSelect.required = true;
+            loadBranches();
+        }
+    });
 
     // Real-time validation
     usernameInput?.addEventListener('blur', function() {
@@ -178,11 +210,11 @@ if (loginForm) {
             roleSelect.classList.add('success');
         }
 
-        // Validate branch
-        if (!branchSelect.value) {
+        // Validate branch (for non-directors)
+        if (roleSelect.value !== 'director' && !branchSelect.value) {
             showError(branchSelect, 'Please select a branch');
             isValid = false;
-        } else {
+        } else if (roleSelect.value !== 'director') {
             branchSelect.classList.add('success');
         }
 
@@ -206,7 +238,6 @@ if (loginForm) {
             const submitBtn = loginForm.querySelector('button[type="submit"]');
             const originalText = submitBtn.innerHTML;
             
-            // Show loading state
             submitBtn.disabled = true;
             submitBtn.innerHTML = `
                 <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -216,7 +247,6 @@ if (loginForm) {
                 Signing in...
             `;
 
-            // Add spinner animation
             const spinnerStyle = document.createElement('style');
             spinnerStyle.textContent = `
                 @keyframes spin {
@@ -230,37 +260,55 @@ if (loginForm) {
 
             try {
                 const formData = {
-                    role: roleSelect.value,
-                    branch: branchSelect.value,
                     username: usernameInput.value.trim(),
-                    password: passwordInput.value
+                    password: passwordInput.value,
+                    role: roleSelect.value,
+                    branch: branchSelect.value || undefined
                 };
 
-                // API call will be added here
-                // For now, simulate API call
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                console.log('🔄 Attempting login:', { ...formData, password: '***' });
+
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                console.log('📥 Login response:', data);
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Login failed');
+                }
+
+                // Store token and user data
+                localStorage.setItem('token', data.token);
+                localStorage.setItem('user', JSON.stringify(data.user));
 
                 showNotification('Login successful! Redirecting...', 'success');
                 
                 // Redirect based on role
                 setTimeout(() => {
-                    switch(formData.role) {
+                    switch(data.user.role) {
                         case 'director':
-                            window.location.href = 'director-dashboard.html';
+                            window.location.href = '/html/director-dashboard.html';
                             break;
                         case 'manager':
-                            window.location.href = 'manager-dashboard.html';
+                            window.location.href = '/html/manager-dashboard.html';
                             break;
                         case 'attendant':
-                            window.location.href = 'attendant-dashboard.html';
+                            window.location.href = '/html/attendant-dashboard.html';
                             break;
                         default:
-                            window.location.href = 'manager-dashboard.html';
+                            window.location.href = '/html/manager-dashboard.html';
                     }
                 }, 1000);
 
             } catch (error) {
-                showNotification('Login failed. Please check your credentials.', 'error');
+                console.error('❌ Login error:', error);
+                showNotification(error.message || 'Invalid credentials. Please try again.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
@@ -424,20 +472,36 @@ if (signupForm) {
                     email: emailInput.value.trim(),
                     phone: phoneInput.value.trim(),
                     username: usernameInput.value.trim(),
-                    password: passwordInput.value
+                    password: passwordInput.value,
+                    role: 'director' // Default role for self-registration
                 };
 
-                // API call will be added here
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                console.log('🔄 Attempting registration:', { ...formData, password: '***' });
+
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                console.log('📥 Registration response:', data);
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Registration failed');
+                }
 
                 showNotification('Account created successfully! Redirecting to login...', 'success');
                 
                 setTimeout(() => {
-                    window.location.href = 'login.html';
+                    window.location.href = '/html/login.html';
                 }, 1500);
 
             } catch (error) {
-                showNotification('Registration failed. Please try again.', 'error');
+                console.error('❌ Registration error:', error);
+                showNotification(error.message || 'Registration failed. Please try again.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
@@ -468,7 +532,6 @@ if (forgotPasswordForm) {
         
         let isValid = true;
         
-        // Clear previous errors
         forgotPasswordForm.querySelectorAll('.error-message').forEach(error => error.remove());
         emailInput.classList.remove('error', 'success');
 
@@ -493,19 +556,31 @@ if (forgotPasswordForm) {
             `;
 
             try {
-                // API call will be added here
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                const response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: emailInput.value })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to send reset link');
+                }
 
                 showNotification('Password reset link sent to your email!', 'success');
                 emailInput.value = '';
                 emailInput.classList.remove('success');
                 
                 setTimeout(() => {
-                    window.location.href = 'login.html';
+                    window.location.href = '/html/login.html';
                 }, 2000);
 
             } catch (error) {
-                showNotification('Failed to send reset link. Please try again.', 'error');
+                console.error('❌ Forgot password error:', error);
+                showNotification(error.message || 'Failed to send reset link. Please try again.', 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
