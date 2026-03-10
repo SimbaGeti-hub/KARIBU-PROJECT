@@ -52,11 +52,9 @@ document.addEventListener('DOMContentLoaded', function() {
             <select id="branchSelect" required>
                 <option value="">Loading branches...</option>
             </select>`;
-        // Insert before the first h3 in the form
         const firstH3 = form.querySelector('h3');
         form.insertBefore(branchGroup, firstH3);
 
-        // Load branches
         fetch('/api/branches', { headers: { 'Authorization': `Bearer ${token}` } })
             .then(r => r.json())
             .then(data => {
@@ -74,6 +72,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // ── Helpers ───────────────────────────────────────────────
+    const ugx = v => `UGX ${Number(v || 0).toLocaleString()}`;
+
     const showError = (input, msg) => {
         const fg = input.closest('.form-group');
         fg.querySelector('.error-message')?.remove();
@@ -92,7 +92,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const n = document.createElement('div');
         n.style.cssText = `position:fixed;top:20px;right:20px;padding:1rem 1.5rem;
             background:${type === 'success' ? '#10b981' : '#ef4444'};
-            color:white;border-radius:0.5rem;box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);z-index:9999;`;
+            color:white;border-radius:0.5rem;font-weight:500;font-size:.875rem;
+            box-shadow:0 10px 15px -3px rgba(0,0,0,0.1);z-index:9999;`;
         n.textContent = message;
         document.body.appendChild(n);
         setTimeout(() => n.remove(), 4000);
@@ -127,12 +128,10 @@ document.addEventListener('DOMContentLoaded', function() {
             const res  = await fetch('/api/credit', { headers: { 'Authorization': `Bearer ${token}` } });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'Failed to load');
-            allCredits      = data.data || [];
-            filteredCredits = [...allCredits];
-            renderCredits();
+            allCredits = data.data || [];
+            applyFilter();   // default filter hides completed
             loadStats();
         } catch (err) {
-            console.error(err);
             if (creditsList) creditsList.innerHTML = `<div style="text-align:center;padding:2rem;color:#ef4444;">${err.message}</div>`;
         }
     };
@@ -145,84 +144,166 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!data.success) return;
             const overall  = data.data.overall  || {};
             const byStatus = data.data.byStatus || [];
-            if (totalDueStat)       totalDueStat.textContent       = `UGX ${(overall.totalBalance || 0).toLocaleString()}`;
-            if (collectedStat)      collectedStat.textContent      = `UGX ${(overall.totalAmountPaid || 0).toLocaleString()}`;
+            if (totalDueStat)       totalDueStat.textContent       = ugx(overall.totalBalance);
+            if (collectedStat)      collectedStat.textContent      = ugx(overall.totalAmountPaid);
             if (overdueCreditsStat) overdueCreditsStat.textContent = data.data.overdueCount || 0;
             const pendingCount = byStatus.filter(s => s._id === 'pending' || s._id === 'partial').reduce((s, x) => s + x.count, 0);
             if (pendingCreditsStat) pendingCreditsStat.textContent = pendingCount;
         } catch (err) { console.error('Stats error:', err); }
     };
 
+    // ── Status config ─────────────────────────────────────────
+    const statusCfg = {
+        pending:   { color: '#d97706', bg: '#fef3c7', label: 'Pending'  },
+        partial:   { color: '#2563eb', bg: '#dbeafe', label: 'Partial'  },
+        completed: { color: '#059669', bg: '#d1fae5', label: 'Cleared'  },
+        overdue:   { color: '#dc2626', bg: '#fee2e2', label: 'Overdue'  }
+    };
+
     // ── Render credits ────────────────────────────────────────
     const renderCredits = () => {
         if (!creditsList) return;
-        if (filteredCredits.length === 0) {
+
+        if (!filteredCredits.length) {
+            const showingCleared = statusFilter?.value === 'completed';
             creditsList.innerHTML = `
-                <div style="text-align:center;padding:3rem;">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 1rem;opacity:0.3;">
-                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line>
+                <div style="text-align:center;padding:3rem 1.5rem;">
+                    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                        style="margin:0 auto 1rem;display:block;color:#d1d5db;">
+                        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                        <line x1="1" y1="10" x2="23" y2="10"></line>
                     </svg>
-                    <p style="color:#9ca3af;">No credit sales found</p>
+                    <p style="color:#9ca3af;font-size:.9rem;font-weight:500;">
+                        ${showingCleared ? 'No cleared credits found' : 'No active credit sales'}
+                    </p>
+                    ${!showingCleared ? `<p style="color:#6b7280;font-size:.78rem;margin-top:.35rem;">
+                        Cleared credits are hidden by default —
+                        <a href="#" id="showClearedLink" style="color:#059669;font-weight:600;text-decoration:none;">show cleared</a>
+                    </p>` : ''}
                 </div>`;
+            document.getElementById('showClearedLink')?.addEventListener('click', e => {
+                e.preventDefault();
+                if (statusFilter) { statusFilter.value = 'completed'; applyFilter(); }
+            });
             return;
         }
 
         creditsList.innerHTML = filteredCredits.map(credit => {
-            const colors = { pending:'#f59e0b', partial:'#3b82f6', completed:'#10b981', overdue:'#ef4444' };
-            const sc     = colors[credit.status] || '#6b7280';
-            const due    = new Date(credit.dueDate);
-            const late   = credit.status !== 'completed' && new Date() > due;
-            const done   = credit.status === 'completed';
+            const cfg  = statusCfg[credit.status] || { color: '#6b7280', bg: '#f3f4f6', label: credit.status };
+            const due  = new Date(credit.dueDate);
+            const late = credit.status !== 'completed' && new Date() > due;
+            const done = credit.status === 'completed';
+
+            const paidPct = credit.amountDue > 0
+                ? Math.min((credit.amountPaid / credit.amountDue) * 100, 100).toFixed(0)
+                : 0;
 
             const actionBtn = done
-                ? `<div style="margin-top:1rem;padding:0.5rem;background:#10b98120;color:#10b981;border-radius:0.375rem;font-size:0.875rem;font-weight:600;text-align:center;">✓ Cleared</div>`
+                ? `<div style="margin-top:1rem;padding:.55rem;background:#d1fae5;color:#065f46;
+                      border-radius:.375rem;font-size:.85rem;font-weight:700;text-align:center;
+                      display:flex;align-items:center;justify-content:center;gap:.4rem;">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      Payment Cleared
+                   </div>`
                 : `<button onclick="markAsCleared('${credit._id}','${credit.creditId}',${credit.balance})"
-                       style="margin-top:1rem;width:100%;padding:0.6rem;background:#10b981;color:white;border:none;border-radius:0.375rem;font-size:0.875rem;font-weight:600;cursor:pointer;">
-                       ✓ Mark as Cleared
+                      style="margin-top:1rem;width:100%;padding:.6rem;background:#10b981;color:white;
+                      border:none;border-radius:.375rem;font-size:.875rem;font-weight:600;cursor:pointer;
+                      display:flex;align-items:center;justify-content:center;gap:.4rem;
+                      transition:background .15s;" onmouseover="this.style.background='#059669'" onmouseout="this.style.background='#10b981'">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                      Mark as Cleared
                    </button>`;
 
             const deleteBtn = `
                 <button onclick="deleteCreditSale('${credit._id}','${credit.creditId}')"
-                    style="margin-top:0.5rem;width:100%;padding:0.5rem;background:white;color:#ef4444;border:1px solid #ef4444;border-radius:0.375rem;font-size:0.8rem;font-weight:600;cursor:pointer;">
+                    style="margin-top:.4rem;width:100%;padding:.45rem;background:white;color:#ef4444;
+                    border:1px solid #fca5a5;border-radius:.375rem;font-size:.78rem;font-weight:600;cursor:pointer;">
                     🗑 Delete Permanently
                 </button>`;
 
             return `
-                <div style="background:white;border-radius:0.5rem;padding:1.5rem;margin-bottom:1rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);${done ? 'opacity:0.65;' : ''}">
-                    <div style="display:flex;justify-content:space-between;margin-bottom:1rem;">
-                        <div>
-                            <h4 style="font-weight:600;margin-bottom:0.2rem;">${credit.buyer.name}</h4>
-                            <p style="font-size:0.8rem;color:#6b7280;">${credit.creditId}</p>
-                            <p style="font-size:0.75rem;color:#9ca3af;">${credit.produce?.name || ''} · ${credit.produce?.quantity || ''} kg</p>
-                        </div>
-                        <span style="padding:0.25rem 0.75rem;background:${sc}20;color:${sc};border-radius:1rem;font-size:0.75rem;font-weight:600;height:fit-content;text-transform:capitalize;">
-                            ${credit.status}
-                        </span>
+            <div style="background:white;border-radius:.625rem;padding:1.25rem;margin-bottom:.85rem;
+                box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:4px solid ${cfg.color};
+                ${done ? 'opacity:.65;' : ''}">
+
+                <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:.85rem;">
+                    <div>
+                        <h4 style="font-weight:700;font-size:.95rem;color:#1f2937;margin:0 0 .2rem;">${credit.buyer.name}</h4>
+                        <p style="font-size:.75rem;color:#6b7280;margin:0;">${credit.creditId}</p>
+                        <p style="font-size:.72rem;color:#9ca3af;margin:.1rem 0 0;">
+                            ${credit.produce?.name || credit.produceName || '—'}
+                            ${(credit.produce?.quantity || credit.quantity) ? ' · ' + (credit.produce?.quantity || credit.quantity) + ' kg' : ''}
+                        </p>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;padding-top:0.75rem;border-top:1px solid #e5e7eb;">
-                        <div><p style="font-size:0.72rem;color:#6b7280;">Amount Due</p><p style="font-weight:600;font-size:0.95rem;">UGX ${credit.amountDue.toLocaleString()}</p></div>
-                        <div><p style="font-size:0.72rem;color:#6b7280;">Balance</p><p style="font-weight:600;font-size:0.95rem;color:${credit.balance > 0 ? '#ef4444' : '#10b981'};">UGX ${credit.balance.toLocaleString()}</p></div>
-                        <div><p style="font-size:0.72rem;color:#6b7280;">Due Date</p><p style="font-weight:600;font-size:0.95rem;${late ? 'color:#ef4444;' : ''}">${due.toLocaleDateString()}</p></div>
-                        <div><p style="font-size:0.72rem;color:#6b7280;">Contact</p><p style="font-weight:600;font-size:0.95rem;">${credit.buyer.contact || '—'}</p></div>
+                    <span style="padding:.2rem .7rem;background:${cfg.bg};color:${cfg.color};
+                        border-radius:1rem;font-size:.72rem;font-weight:700;white-space:nowrap;">
+                        ${cfg.label}${late && !done ? ' ⚠' : ''}
+                    </span>
+                </div>
+
+                <div style="margin-bottom:.85rem;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:.25rem;">
+                        <span style="font-size:.72rem;color:#6b7280;">Payment Progress</span>
+                        <span style="font-size:.72rem;font-weight:700;color:${cfg.color};">${paidPct}%</span>
                     </div>
-                    ${actionBtn}
-                    ${deleteBtn}
-                </div>`;
+                    <div style="height:6px;background:#e5e7eb;border-radius:1rem;overflow:hidden;">
+                        <div style="width:${paidPct}%;height:100%;background:${cfg.color};border-radius:1rem;transition:width .3s;"></div>
+                    </div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;
+                    padding-top:.75rem;border-top:1px solid #f3f4f6;">
+                    <div>
+                        <p style="font-size:.7rem;color:#9ca3af;margin:0;">Amount Due</p>
+                        <p style="font-weight:700;font-size:.9rem;color:#1f2937;margin:.1rem 0 0;">${ugx(credit.amountDue)}</p>
+                    </div>
+                    <div>
+                        <p style="font-size:.7rem;color:#9ca3af;margin:0;">Balance</p>
+                        <p style="font-weight:700;font-size:.9rem;color:${credit.balance > 0 ? '#ef4444' : '#10b981'};margin:.1rem 0 0;">${ugx(credit.balance)}</p>
+                    </div>
+                    <div>
+                        <p style="font-size:.7rem;color:#9ca3af;margin:0;">Due Date</p>
+                        <p style="font-weight:700;font-size:.9rem;${late && !done ? 'color:#ef4444;' : 'color:#1f2937;'}margin:.1rem 0 0;">
+                            ${due.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })}
+                            ${late && !done ? ' ⚠' : ''}
+                        </p>
+                    </div>
+                    <div>
+                        <p style="font-size:.7rem;color:#9ca3af;margin:0;">Contact</p>
+                        <p style="font-weight:700;font-size:.9rem;color:#1f2937;margin:.1rem 0 0;">${credit.buyer.contact || '—'}</p>
+                    </div>
+                </div>
+
+                ${actionBtn}
+                ${deleteBtn}
+            </div>`;
         }).join('');
     };
 
-    // ── Filters ───────────────────────────────────────────────
-    const filterCredits = () => {
-        const term = searchInput?.value.toLowerCase() || '';
+    // ── Filter logic ──────────────────────────────────────────
+    // KEY BEHAVIOUR: completed/cleared credits are hidden UNLESS the user
+    // explicitly selects "Completed" from the status filter dropdown.
+    const applyFilter = () => {
+        const term = (searchInput?.value || '').toLowerCase();
         const st   = statusFilter?.value || '';
-        filteredCredits = allCredits.filter(c =>
-            (!term || c.buyer.name.toLowerCase().includes(term) || c.creditId.toLowerCase().includes(term) || (c.buyer.nationalId || '').toLowerCase().includes(term)) &&
-            (!st   || c.status === st)
-        );
+
+        filteredCredits = allCredits.filter(c => {
+            // Hide cleared credits unless explicitly requested
+            if (c.status === 'completed' && st !== 'completed') return false;
+            // Apply status filter (when not 'completed' which is already handled)
+            if (st && st !== 'completed' && c.status !== st) return false;
+            // Apply search
+            if (term && !c.buyer.name.toLowerCase().includes(term) &&
+                        !c.creditId.toLowerCase().includes(term) &&
+                        !(c.buyer.nationalId || '').toLowerCase().includes(term)) return false;
+            return true;
+        });
+
         renderCredits();
     };
-    statusFilter?.addEventListener('change', filterCredits);
-    searchInput?.addEventListener('input', filterCredits);
+
+    statusFilter?.addEventListener('change', applyFilter);
+    searchInput?.addEventListener('input',   applyFilter);
 
     // ── Form submit ───────────────────────────────────────────
     form?.addEventListener('submit', async (e) => {
@@ -232,7 +313,6 @@ document.addEventListener('DOMContentLoaded', function() {
         form.querySelectorAll('.error-message').forEach(el => el.remove());
         form.querySelectorAll('input,select').forEach(el => el.classList.remove('error'));
 
-        // Director branch check
         const branchSel = document.getElementById('branchSelect');
         if (isDirector && (!branchSel || !branchSel.value)) {
             if (branchSel) showError(branchSel, 'Please select a branch');
@@ -273,8 +353,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 dueDate:      dueDateInput.value,
                 notes:        notesInput?.value.trim()
             };
-
-            // For director, send selected branch
             if (isDirector && branchSel?.value) body.branch = branchSel.value;
 
             const res  = await fetch('/api/credit', {
@@ -297,10 +375,10 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ── Logout ────────────────────────────────────────────────
-    document.querySelectorAll('.logout, a[href*="login.html"]').forEach(link => {
-        link.addEventListener('click', (e) => {
-            if (link.classList.contains('logout') || confirm('Log out?')) {
-                e.preventDefault();
+    document.querySelectorAll('.logout').forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            if (confirm('Log out?')) {
                 localStorage.removeItem('token');
                 localStorage.removeItem('user');
                 window.location.href = '/html/login.html';
@@ -318,7 +396,6 @@ window.markAsCleared = async (id, creditId, balance) => {
         ? `Mark "${creditId}" as cleared?\nRemaining balance: UGX ${Number(balance).toLocaleString()}\nThis records a full payment and closes this credit.`
         : `Mark "${creditId}" as fully cleared?`;
     if (!confirm(msg)) return;
-
     try {
         const res  = await fetch(`/api/credit/${id}/clear`, {
             method: 'POST',
@@ -327,16 +404,13 @@ window.markAsCleared = async (id, creditId, balance) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to clear');
         window.location.reload();
-    } catch (err) {
-        alert('Error: ' + err.message);
-    }
+    } catch (err) { alert('Error: ' + err.message); }
 };
 
 // ── Delete credit permanently (global) ───────────────────────
 window.deleteCreditSale = async (id, creditId) => {
     const token = localStorage.getItem('token');
     if (!confirm(`Permanently delete credit "${creditId}"?\n\nThis will also delete the linked sale and restore stock to inventory. This cannot be undone.`)) return;
-
     try {
         const res  = await fetch(`/api/credit/${id}/permanent`, {
             method: 'DELETE',
@@ -345,7 +419,5 @@ window.deleteCreditSale = async (id, creditId) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Failed to delete');
         window.location.reload();
-    } catch (err) {
-        alert('Error: ' + err.message);
-    }
+    } catch (err) { alert('Error: ' + err.message); }
 };

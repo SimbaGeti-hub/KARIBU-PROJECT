@@ -15,16 +15,25 @@ const toBranchId = (raw) => {
 // @desc  Record new sale
 // @route POST /api/sales
 exports.recordSale = asyncHandler(async (req, res, next) => {
-    const { produce, quantity, buyer, saleType, paymentMethod, saleDate, saleTime, notes } = req.body;
+    const { produce, quantity, buyer, saleType, paymentMethod, saleDate, saleTime, notes, branch: branchFromBody } = req.body;
 
     const produceItem = await Produce.findById(produce);
     if (!produceItem) return next(new ErrorResponse('Produce not found', 404));
 
-    const branchId = toBranchId(req.user.branch);
-    if (!branchId) return next(new ErrorResponse('No branch assigned', 400));
+    // Director supplies branch in the request body (selected from UI).
+    // Manager/attendant use their own assigned branch.
+    let branchId;
+    if (req.user.role === 'director') {
+        if (!branchFromBody) return next(new ErrorResponse('Please select a branch to sell from', 400));
+        branchId = toBranchId(branchFromBody);
+        if (!branchId) return next(new ErrorResponse('Invalid branch selected', 400));
+    } else {
+        branchId = toBranchId(req.user.branch);
+        if (!branchId) return next(new ErrorResponse('No branch assigned to your account', 400));
+    }
 
     const inventory = await Inventory.findOne({ produce, branch: branchId });
-    if (!inventory) return next(new ErrorResponse('This produce is not available in your branch inventory', 404));
+    if (!inventory) return next(new ErrorResponse('This produce is not available in the selected branch inventory', 404));
     if (inventory.availableQuantity < quantity)
         return next(new ErrorResponse(`Insufficient stock. Available: ${inventory.availableQuantity} kg, Requested: ${quantity} kg`, 400));
 

@@ -6,6 +6,62 @@
     <title>Record Sale - Karibu Groceries</title>
     <link rel="stylesheet" href="../public/css/dashboard.css">
     <link rel="stylesheet" href="../public/css/components.css">
+    <style>
+        /* Branch selector pill (director only) */
+        .branch-selector-wrap {
+            display: none;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            border: 1.5px solid #6ee7b7;
+            border-radius: 0.625rem;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        .branch-selector-wrap.visible { display: block; }
+        .branch-selector-label {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-size: 0.75rem; font-weight: 700; color: #065f46;
+            text-transform: uppercase; letter-spacing: .06em; margin-bottom: 0.5rem;
+        }
+        .branch-selector-label svg { flex-shrink: 0; }
+        #branchSelect {
+            width: 100%; padding: 0.55rem 0.85rem;
+            border: 1.5px solid #6ee7b7; border-radius: 0.5rem;
+            font-size: 0.9rem; font-weight: 600; background: white;
+            color: #065f46; cursor: pointer;
+        }
+        #branchSelect:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+        .branch-hint {
+            font-size: 0.72rem; color: #6b7280; margin-top: 0.35rem;
+        }
+
+        /* Stock info chip under produce select */
+        .stock-info {
+            display: none; margin-top: 0.4rem;
+            padding: 0.35rem 0.75rem; border-radius: 2rem;
+            font-size: 0.75rem; font-weight: 600;
+            background: #d1fae5; color: #065f46;
+            width: fit-content;
+        }
+        .stock-info.low  { background: #fef3c7; color: #92400e; }
+        .stock-info.critical { background: #fee2e2; color: #991b1b; }
+        .stock-info.visible { display: block; }
+
+        /* Branch tag on produce option shown in summary */
+        .summary-branch {
+            display: none; margin-top: 0.75rem; padding: 0.5rem 0.75rem;
+            background: #eff6ff; border-radius: 0.375rem;
+            font-size: 0.8rem; color: #1e40af; font-weight: 600;
+        }
+        .summary-branch.visible { display: block; }
+
+        /* Price chip */
+        .price-chip {
+            display: none; margin-top: 0.35rem;
+            font-size: 0.75rem; color: #6b7280;
+        }
+        .price-chip.visible { display: block; }
+        .price-chip strong { color: #10b981; }
+    </style>
 </head>
 <body>
     <nav class="sidebar">
@@ -14,60 +70,21 @@
             <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.25rem;">Sales Management</p>
         </div>
         <ul class="nav-menu">
-            <li><a href="/html/director-dashboard.html" data-require-role="director">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <span>Director Dashboard</span>
-            </a></li>
-            <li><a href="/html/manager-dashboard.html" data-require-role="manager">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <span>Manager Dashboard</span>
-            </a></li>
-            <li><a href="/html/attendant-dashboard.html" data-require-role="attendant">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                <span>Attendant Dashboard</span>
-            </a></li>
-            <li><a href="/html/users-management.html" data-require-role="director">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                <span>User Management</span>
-            </a></li>
-            <li><a href="/html/inventory.html" data-require-role="director,manager,attendant">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-                <span>Inventory</span>
-            </a></li>
-            <li><a href="/html/add-produce.html" data-require-role="director,manager">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Add Produce</span>
-            </a></li>
-            <li><a href="/html/record-sale.html" class="active" data-require-role="director,manager,attendant">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
-                <span>Record Sale</span>
-            </a></li>
-            <li><a href="/html/sales-view.html" data-require-role="director,manager,attendant">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
-                <span>Sales</span>
-            </a></li>
-            <li><a href="/html/credit-sale.html" data-require-role="director,manager">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-                <span>Credit Sales</span>
-            </a></li>
-            <li><a href="/html/pricing.html" data-require-role="director,manager">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                <span>Pricing</span>
-            </a></li>
-            <li><a href="/html/reports.html" data-require-role="director,manager">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                <span>Reports</span>
-            </a></li>
-            <li><a href="/html/profile.html" data-require-role="director,manager,attendant">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                <span>Profile</span>
-            </a></li>
+            <li><a href="/html/director-dashboard.html" data-require-role="director"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span> Dashboard</span></a></li>
+            <li><a href="/html/manager-dashboard.html" data-require-role="manager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Manager Dashboard</span></a></li>
+            <li><a href="/html/attendant-dashboard.html" data-require-role="attendant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg><span>Attendant Dashboard</span></a></li>
+            <li><a href="/html/users-management.html" data-require-role="director"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg><span>User Management</span></a></li>
+            <li><a href="/html/inventory.html" data-require-role="director,manager,attendant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg><span>Inventory</span></a></li>
+            <li><a href="/html/add-produce.html" data-require-role="director,manager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Add Produce</span></a></li>
+            <li><a href="/html/record-sale.html" class="active" data-require-role="director,manager,attendant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg><span>Record Sale</span></a></li>
+            <li><a href="/html/sales-view.html" data-require-role="director,manager,attendant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg><span>Sales</span></a></li>
+            <li><a href="/html/credit-sale.html" data-require-role="director,manager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg><span>Credit Sales</span></a></li>
+            <li><a href="/html/pricing.html" data-require-role="director,manager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg><span>Pricing</span></a></li>
+            <li><a href="/html/reports.html" data-require-role="director,manager"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg><span>Reports</span></a></li>
+            <li><a href="/html/profile.html" data-require-role="director,manager,attendant"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Profile</span></a></li>
         </ul>
         <div class="sidebar-footer">
-            <a href="#" class="logout">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-                <span>Logout</span>
-            </a>
+            <a href="#" class="logout"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Logout</span></a>
         </div>
     </nav>
 
@@ -75,7 +92,7 @@
         <header class="page-header">
             <div>
                 <h1>Record Cash Sale</h1>
-                <p>Record new cash sale transaction</p>
+                <p>Record a new cash sale transaction</p>
             </div>
         </header>
 
@@ -83,37 +100,56 @@
             <div class="form-card">
                 <form id="recordSaleForm">
                     <h2>Sale Information</h2>
+
+                    <!-- DIRECTOR ONLY: Branch selector -->
+                    <div class="branch-selector-wrap" id="branchSelectorWrap">
+                        <div class="branch-selector-label">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                            Select Branch
+                        </div>
+                        <select id="branchSelect">
+                            <option value="">Loading branches…</option>
+                        </select>
+                        <p class="branch-hint">Choose which branch's inventory to sell from. The produce list will update automatically.</p>
+                    </div>
+
                     <div class="form-group">
                         <label for="produceName">Select Produce *</label>
                         <select id="produceName" required>
-                            <option value="">Loading...</option>
+                            <option value="">— select produce —</option>
                         </select>
+                        <div class="stock-info" id="stockInfo"></div>
+                        <div class="price-chip" id="priceChip"></div>
                     </div>
+
                     <div class="form-row">
                         <div class="form-group">
                             <label for="tonnage">Quantity (kg) *</label>
-                            <input type="number" id="tonnage" min="1" step="0.01" required>
+                            <input type="number" id="tonnage" min="0.01" step="0.01" placeholder="0.00" required>
                         </div>
                         <div class="form-group">
-                            <label for="pricePerKg">Price per Kg (UGX) *</label>
-                            <input type="number" id="pricePerKg" readonly required>
+                            <label for="pricePerKg">Price per Kg (UGX)</label>
+                            <input type="number" id="pricePerKg" readonly>
                         </div>
                     </div>
+
                     <div class="form-group">
                         <label for="totalAmount">Total Amount (UGX)</label>
                         <input type="number" id="totalAmount" readonly>
                     </div>
+
                     <h3>Buyer Information</h3>
                     <div class="form-row">
                         <div class="form-group">
                             <label for="buyerName">Buyer Name *</label>
-                            <input type="text" id="buyerName" required>
+                            <input type="text" id="buyerName" placeholder="Full name" required>
                         </div>
                         <div class="form-group">
                             <label for="buyerContact">Buyer Contact</label>
-                            <input type="tel" id="buyerContact" placeholder="+256 or 0">
+                            <input type="tel" id="buyerContact" placeholder="+256 or 07xx">
                         </div>
                     </div>
+
                     <h3>Sale Details</h3>
                     <div class="form-row">
                         <div class="form-group">
@@ -140,15 +176,32 @@
                             </select>
                         </div>
                     </div>
+
                     <div class="form-group">
                         <label for="notes">Notes (Optional)</label>
-                        <textarea id="notes" rows="3"></textarea>
+                        <textarea id="notes" rows="3" placeholder="Any additional details…"></textarea>
                     </div>
-                    <button type="submit" class="btn-primary">Record Sale</button>
+
+                    <button type="submit" class="btn-primary" id="submitBtn">Record Sale</button>
                 </form>
             </div>
+
+            <!-- Summary card -->
             <div class="summary-card">
                 <h3>Sale Summary</h3>
+                <div class="summary-item">
+                    <span>Produce:</span>
+                    <strong id="summaryProduce" style="color:#374151;">—</strong>
+                </div>
+                <div class="summary-branch" id="summaryBranch"></div>
+                <div class="summary-item" style="margin-top:0.75rem;">
+                    <span>Quantity:</span>
+                    <strong id="summaryQty">0 kg</strong>
+                </div>
+                <div class="summary-item">
+                    <span>Price / kg:</span>
+                    <strong id="summaryPrice">UGX 0</strong>
+                </div>
                 <div class="summary-item">
                     <span>Subtotal:</span>
                     <strong id="summarySubtotal">UGX 0</strong>
