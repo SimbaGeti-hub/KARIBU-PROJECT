@@ -251,7 +251,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Show branch tag in summary if director
         if (isDirector && selectedProduce?.branchName) {
             summaryBranch.className   = 'summary-branch visible';
-            summaryBranch.textContent = `📦 Branch: ${selectedProduce.branchName}`;
+            summaryBranch.textContent = ` Branch: ${selectedProduce.branchName}`;
         } else {
             summaryBranch.className = 'summary-branch';
         }

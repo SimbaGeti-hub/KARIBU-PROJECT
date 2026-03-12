@@ -17,7 +17,7 @@ const sendEmail = async (options) => {
 
     // Verify transporter configuration
     await transporter.verify();
-    console.log('✅ SMTP connection verified');
+    console.log(' SMTP connection verified');
 
     // Message options
     const message = {
@@ -30,8 +30,8 @@ const sendEmail = async (options) => {
     // Send email
     const info = await transporter.sendMail(message);
 
-    console.log('✅ Email sent: %s', info.messageId);
-    console.log('📧 Sent to:', options.email);
+    console.log(' Email sent: %s', info.messageId);
+    console.log(' Sent to:', options.email);
 
     return info;
 };

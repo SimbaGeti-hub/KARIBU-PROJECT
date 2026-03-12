@@ -277,7 +277,7 @@ if (loginForm) {
                 });
 
                 const data = await response.json();
-                console.log('📥 Login response:', data);
+                console.log(' Login response:', data);
 
                 if (!response.ok) {
                     throw new Error(data.error || 'Login failed');
@@ -307,7 +307,7 @@ if (loginForm) {
                 }, 1000);
 
             } catch (error) {
-                console.error('❌ Login error:', error);
+                console.error(' Login error:', error);
                 showNotification(error.message || 'Invalid credentials. Please try again.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
@@ -487,7 +487,7 @@ if (signupForm) {
                 });
 
                 const data = await response.json();
-                console.log('📥 Registration response:', data);
+                console.log(' Registration response:', data);
 
                 if (!response.ok) {
                     throw new Error(data.error || 'Registration failed');
@@ -500,7 +500,7 @@ if (signupForm) {
                 }, 1500);
 
             } catch (error) {
-                console.error('❌ Registration error:', error);
+                console.error(' Registration error:', error);
                 showNotification(error.message || 'Registration failed. Please try again.', 'error');
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
@@ -579,7 +579,7 @@ if (forgotPasswordForm) {
                 }, 2000);
 
             } catch (error) {
-                console.error('❌ Forgot password error:', error);
+                console.error(' Forgot password error:', error);
                 showNotification(error.message || 'Failed to send reset link. Please try again.', 'error');
             } finally {
                 submitBtn.disabled = false;

@@ -107,7 +107,7 @@ exports.inviteUser = async (req, res, next) => {
                 message
             });
 
-            console.log('✅ Invitation sent to:', email);
+            console.log(' Invitation sent to:', email);
 
             res.status(200).json({
                 success: true,
@@ -119,7 +119,7 @@ exports.inviteUser = async (req, res, next) => {
                 }
             });
         } catch (error) {
-            console.error('❌ Email send error:', error);
+            console.error(' Email send error:', error);
             
             // Delete user if email fails
             await User.findByIdAndDelete(user._id);
@@ -128,7 +128,7 @@ exports.inviteUser = async (req, res, next) => {
         }
 
     } catch (error) {
-        console.error('❌ Invite user error:', error);
+        console.error(' Invite user error:', error);
         next(error);
     }
 };
@@ -179,7 +179,7 @@ exports.completeRegistration = async (req, res, next) => {
         // Skip validators since email was already validated at invite time
         await user.save({ validateBeforeSave: false });
 
-        console.log('✅ Registration completed:', user.email);
+        console.log(' Registration completed:', user.email);
 
         // Generate token
         const token = user.getSignedJwtToken();
@@ -203,7 +203,7 @@ exports.completeRegistration = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Complete registration error:', error);
+        console.error(' Complete registration error:', error);
         next(error);
     }
 };
@@ -226,7 +226,7 @@ exports.login = async (req, res, next) => {
             .populate('branch', 'name code location');
 
         if (!user) {
-            console.log('❌ User not found:', email);
+            console.log(' User not found:', email);
             return next(new ErrorResponse('Invalid credentials', 401));
         }
 
@@ -238,7 +238,7 @@ exports.login = async (req, res, next) => {
         const isMatch = await user.matchPassword(password);
 
         if (!isMatch) {
-            console.log('❌ Password mismatch for:', email);
+            console.log(' Password mismatch for:', email);
             return next(new ErrorResponse('Invalid credentials', 401));
         }
 
@@ -246,7 +246,7 @@ exports.login = async (req, res, next) => {
         user.lastLogin = new Date();
         await user.save({ validateBeforeSave: false });
 
-        console.log('✅ Login successful:', { id: user._id, email: user.email, role: user.role });
+        console.log(' Login successful:', { id: user._id, email: user.email, role: user.role });
 
         const token = user.getSignedJwtToken();
 
@@ -270,7 +270,7 @@ exports.login = async (req, res, next) => {
         });
 
     } catch (error) {
-        console.error('❌ Login error:', error);
+        console.error(' Login error:', error);
         next(error);
     }
 };

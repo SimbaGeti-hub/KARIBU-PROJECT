@@ -380,7 +380,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 notes: document.getElementById('notes')?.value.trim() || ''
             };
 
-            console.log('🔄 Submitting produce:', formData);
+            console.log(' Submitting produce:', formData);
 
             const response = await fetch('/api/produce', {
                 method: 'POST',
@@ -392,7 +392,7 @@ document.addEventListener('DOMContentLoaded', function() {
             });
 
             const data = await response.json();
-            console.log('📥 Produce response:', data);
+            console.log(' Produce response:', data);
 
             if (!response.ok) {
                 throw new Error(data.error || 'Failed to add produce');
@@ -405,7 +405,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 1500);
 
         } catch (error) {
-            console.error('❌ Add produce error:', error);
+            console.error(' Add produce error:', error);
             showNotification(error.message || 'Failed to add produce. Please try again.', 'error');
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;

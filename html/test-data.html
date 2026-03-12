@@ -160,19 +160,19 @@
 
                 if (response.ok) {
                     directorToken = data.token;
-                    log('directorOutput', '✅ Director created successfully!', 'success');
+                    log('directorOutput', ' Director created successfully!', 'success');
                     log('directorOutput', `Token: ${directorToken.substring(0, 20)}...`, 'info');
                     document.getElementById('branchBtn').disabled = false;
                 } else {
-                    log('directorOutput', `❌ Error: ${data.error}`, 'error');
+                    log('directorOutput', ` Error: ${data.error}`, 'error');
                 }
             } catch (error) {
-                log('directorOutput', `❌ Error: ${error.message}`, 'error');
+                log('directorOutput', ` Error: ${error.message}`, 'error');
             }
         }
 
         async function createBranch() {
-            log('branchOutput', '🔄 Creating branch...', 'info');
+            log('branchOutput', ' Creating branch...', 'info');
             
             try {
                 const response = await fetch('/api/branches', {
@@ -200,19 +200,19 @@
 
                 if (response.ok) {
                     branchId = data.data._id;
-                    log('branchOutput', '✅ Branch created successfully!', 'success');
+                    log('branchOutput', ' Branch created successfully!', 'success');
                     log('branchOutput', `Branch ID: ${branchId}`, 'info');
                     document.getElementById('managerBtn').disabled = false;
                 } else {
-                    log('branchOutput', `❌ Error: ${data.error}`, 'error');
+                    log('branchOutput', ` Error: ${data.error}`, 'error');
                 }
             } catch (error) {
-                log('branchOutput', `❌ Error: ${error.message}`, 'error');
+                log('branchOutput', ` Error: ${error.message}`, 'error');
             }
         }
 
         async function createManager() {
-            log('managerOutput', '🔄 Creating manager account...', 'info');
+            log('managerOutput', ' Creating manager account...', 'info');
             
             try {
                 const response = await fetch('/api/auth/register', {
@@ -233,19 +233,19 @@
                 const data = await response.json();
 
                 if (response.ok) {
-                    log('managerOutput', '✅ Manager created successfully!', 'success');
+                    log('managerOutput', ' Manager created successfully!', 'success');
                     log('managerOutput', `Employee ID: ${data.user.employeeId}`, 'info');
                     document.getElementById('loginBtn').disabled = false;
                 } else {
-                    log('managerOutput', `❌ Error: ${data.error}`, 'error');
+                    log('managerOutput', ` Error: ${data.error}`, 'error');
                 }
             } catch (error) {
-                log('managerOutput', `❌ Error: ${error.message}`, 'error');
+                log('managerOutput', ` Error: ${error.message}`, 'error');
             }
         }
 
         async function loginManager() {
-            log('loginOutput', '🔄 Logging in as manager...', 'info');
+            log('loginOutput', ' Logging in as manager...', 'info');
             
             try {
                 const response = await fetch('/api/auth/login', {
@@ -263,19 +263,19 @@
 
                 if (response.ok) {
                     managerToken = data.token;
-                    log('loginOutput', '✅ Manager logged in successfully!', 'success');
+                    log('loginOutput', ' Manager logged in successfully!', 'success');
                     log('loginOutput', `Token: ${managerToken.substring(0, 20)}...`, 'info');
                     document.getElementById('produceBtn').disabled = false;
                 } else {
-                    log('loginOutput', `❌ Error: ${data.error}`, 'error');
+                    log('loginOutput', ` Error: ${data.error}`, 'error');
                 }
             } catch (error) {
-                log('loginOutput', `❌ Error: ${error.message}`, 'error');
+                log('loginOutput', ` Error: ${error.message}`, 'error');
             }
         }
 
         async function addTestProduce() {
-            log('produceOutput', '🔄 Adding test produce...', 'info');
+            log('produceOutput', ' Adding test produce...', 'info');
             
             try {
                 const response = await fetch('/api/produce', {
@@ -306,20 +306,20 @@
 
                 if (response.ok) {
                     produceId = data.data._id;
-                    log('produceOutput', '✅ Produce added successfully!', 'success');
+                    log('produceOutput', ' Produce added successfully!', 'success');
                     log('produceOutput', `Batch Number: ${data.data.batchNumber}`, 'info');
                     log('produceOutput', `Cost per kg: UGX ${data.data.costPerKg}`, 'info');
                     log('produceOutput', `Profit Margin: ${data.data.profitMargin}%`, 'info');
                 } else {
-                    log('produceOutput', `❌ Error: ${data.error}`, 'error');
+                    log('produceOutput', ` Error: ${data.error}`, 'error');
                 }
             } catch (error) {
-                log('produceOutput', `❌ Error: ${error.message}`, 'error');
+                log('produceOutput', ` Error: ${error.message}`, 'error');
             }
         }
 
         async function verifyData() {
-            log('verifyOutput', '🔍 Checking database...', 'info');
+            log('verifyOutput', ' Checking database...', 'info');
             
             try {
                 // Check branches
@@ -327,25 +327,25 @@
                     headers: { 'Authorization': `Bearer ${directorToken || managerToken}` }
                 });
                 const branches = await branchesRes.json();
-                log('verifyOutput', `📊 Branches: ${branches.count || 0}`, branches.count > 0 ? 'success' : 'error');
+                log('verifyOutput', ` Branches: ${branches.count || 0}`, branches.count > 0 ? 'success' : 'error');
 
                 // Check produce
                 const produceRes = await fetch('/api/produce', {
                     headers: { 'Authorization': `Bearer ${managerToken}` }
                 });
                 const produce = await produceRes.json();
-                log('verifyOutput', `📦 Produce: ${produce.count || 0}`, produce.count > 0 ? 'success' : 'error');
+                log('verifyOutput', ` Produce: ${produce.count || 0}`, produce.count > 0 ? 'success' : 'error');
 
                 // Check inventory
                 const inventoryRes = await fetch('/api/inventory', {
                     headers: { 'Authorization': `Bearer ${managerToken}` }
                 });
                 const inventory = await inventoryRes.json();
-                log('verifyOutput', `📊 Inventory: ${inventory.count || 0}`, inventory.count > 0 ? 'success' : 'error');
+                log('verifyOutput', ` Inventory: ${inventory.count || 0}`, inventory.count > 0 ? 'success' : 'error');
 
-                log('verifyOutput', '✅ Database check complete!', 'success');
+                log('verifyOutput', ' Database check complete!', 'success');
             } catch (error) {
-                log('verifyOutput', `❌ Error: ${error.message}`, 'error');
+                log('verifyOutput', ` Error: ${error.message}`, 'error');
             }
         }
     </script>

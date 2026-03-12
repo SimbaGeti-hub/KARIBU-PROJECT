@@ -21,11 +21,11 @@ const testEmail = async () => {
             `
         });
         
-        console.log('✅ Email sent successfully!');
-        console.log('📧 Check your inbox:', process.env.SMTP_EMAIL);
+        console.log(' Email sent successfully!');
+        console.log(' Check your inbox:', process.env.SMTP_EMAIL);
         process.exit(0);
     } catch (error) {
-        console.error('❌ Email test failed:', error.message);
+        console.error(' Email test failed:', error.message);
         console.error('\nPlease check:');
         console.error('1. SMTP credentials in .env file');
         console.error('2. Internet connection');
